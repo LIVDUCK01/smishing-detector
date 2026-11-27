@@ -5,9 +5,10 @@ import os
 import re
 import ipaddress
 import time
+import threading
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timezone
-from urllib.parse import urlparse, unquote
+from urllib.parse import urlparse, unquote, urljoin
 import requests
 
 # 윈도우 터미널 UTF-8 출력 보정
@@ -22,8 +23,46 @@ except Exception:
 # VirusTotal API 키 설정 (환경 변수 우선, 없으면 아래 문자열 직접 입력)
 VIRUSTOTAL_API_KEY = os.environ.get("VIRUSTOTAL_API_KEY", "여기에_발급받은_VIRUSTOTAL_API_KEY_입력")
 
-# 외부 조회 도메인 단위 캐시 (중복 조회 방지)
+# 외부 조회(RDAP·VirusTotal) 도메인 단위 캐시 — 중복 조회 방지
+#   URL_CACHE_TTL  : 보관 시간(초). 기본 600. 0 이면 캐시를 끈다(순수 성능 측정용). 환경변수는 호출 때마다 읽는다.
+#   URL_CACHE_MAX  : 최대 보관 도메인 수. 기본 2000. 넘치면 만료된 것부터, 그래도 넘치면 오래된 것부터 버린다.
+# 값 형식: {host: (만료 시각(monotonic), (age_res, vt_res))}
 _EXTERNAL_DOMAIN_CACHE = {}
+_CACHE_LOCK = threading.Lock()
+
+
+def _env_number(name: str, default: float) -> float:
+    try:
+        return max(0.0, float(os.environ.get(name, default)))
+    except ValueError:
+        return default
+
+
+def _cache_get(host: str):
+    if _env_number("URL_CACHE_TTL", 600) <= 0:
+        return None
+    with _CACHE_LOCK:
+        item = _EXTERNAL_DOMAIN_CACHE.get(host)
+        if item is None:
+            return None
+        if item[0] <= time.monotonic():
+            del _EXTERNAL_DOMAIN_CACHE[host]
+            return None
+        return item[1]
+
+
+def _cache_put(host: str, value: tuple) -> None:
+    ttl = _env_number("URL_CACHE_TTL", 600)
+    if ttl <= 0:
+        return
+    limit, now = int(_env_number("URL_CACHE_MAX", 2000)), time.monotonic()
+    with _CACHE_LOCK:
+        _EXTERNAL_DOMAIN_CACHE[host] = (now + ttl, value)
+        if limit > 0 and len(_EXTERNAL_DOMAIN_CACHE) > limit:
+            for k in [k for k, v in _EXTERNAL_DOMAIN_CACHE.items() if v[0] <= now]:
+                del _EXTERNAL_DOMAIN_CACHE[k]
+            while len(_EXTERNAL_DOMAIN_CACHE) > limit:          # dict 는 삽입 순서를 유지하므로 첫 항목이 가장 오래된 것
+                del _EXTERNAL_DOMAIN_CACHE[next(iter(_EXTERNAL_DOMAIN_CACHE))]
 
 # ==============================================================================
 # 1. URL 정규표현식 (ML 학습 전처리용 vs URL 위험도 추출용 완전 분리)
@@ -159,15 +198,35 @@ def extract_urls(text: str) -> list:
     return urls
 
 
-def resolve_redirect(url: str, timeout: float = 0.8) -> str:
+def resolve_redirect(url: str, timeout: float = 0.8, max_hops: int = 5) -> str:
+    """단축 URL 의 최종 목적지를 돌려준다. Location 헤더만 읽고 목적지 서버에는 접속하지 않는다.
+
+    예전에는 requests.head(allow_redirects=True) 로 목적지까지 따라갔는데, 목적지가 차단·폐쇄돼 응답이 없으면
+    예외가 나서 원래 단축 URL 을 그대로 돌려줬다(리다이렉트 정보 소실 → '목적지 불명' 으로만 처리됨).
+    피싱 사이트는 신고로 차단되는 경우가 많아 그 상황이 흔하다. 지금은 홉마다 Location 만 읽는다.
+    timeout 은 전체 시간 상한이다(홉마다 남은 시간만큼만 기다림).
+    """
     headers = {
         'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15'
     }
-    try:
-        response = requests.head(url, headers=headers, allow_redirects=True, timeout=timeout)
-        return response.url
-    except requests.RequestException:
-        return url
+    deadline = time.monotonic() + timeout
+    current = url
+    for _ in range(max_hops):
+        left = deadline - time.monotonic()
+        if left <= 0:
+            break
+        try:
+            resp = requests.head(current, headers=headers, allow_redirects=False, timeout=left)
+        except requests.RequestException:
+            break                                   # 지금까지 알아낸 주소(current)를 돌려준다
+        loc = resp.headers.get('Location')
+        if resp.status_code not in (301, 302, 303, 307, 308) or not loc:
+            break
+        nxt = urljoin(current, loc)
+        if urlparse(nxt).scheme not in ('http', 'https'):
+            break                                   # 앱 스킴(intent:// 등)은 따라가지 않음
+        current = nxt
+    return current
 
 
 def is_ip_address(domain: str) -> bool:
@@ -273,8 +332,9 @@ def check_virustotal_domain(domain: str, timeout: float = 0.8) -> dict:
 
 def _query_external_parallel(host: str, max_budget_sec: float = 1.2) -> tuple:
     """RDAP와 VirusTotal을 병렬 실행하고 도메인 단위로 캐싱하여 응답 시간 상한을 보장"""
-    if host in _EXTERNAL_DOMAIN_CACHE:
-        return _EXTERNAL_DOMAIN_CACHE[host]
+    cached = _cache_get(host)
+    if cached is not None:
+        return cached
 
     pool = ThreadPoolExecutor(max_workers=2)
     fut_rdap = pool.submit(check_domain_age_rdap, host, 0.8)
@@ -290,7 +350,7 @@ def _query_external_parallel(host: str, max_budget_sec: float = 1.2) -> tuple:
     pool.shutdown(wait=False, cancel_futures=True)
 
     if age_res.get("checked") or vt_res.get("success"):
-        _EXTERNAL_DOMAIN_CACHE[host] = (age_res, vt_res)
+        _cache_put(host, (age_res, vt_res))
     return age_res, vt_res
 
 

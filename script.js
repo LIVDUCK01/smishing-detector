@@ -10,6 +10,9 @@ const verdictBox = document.getElementById("verdictBox");
 const verdictLabel = document.getElementById("verdictLabel");
 const verdictDetail = document.getElementById("verdictDetail");
 
+const signalBox = document.getElementById("signalBox");
+const signalList = document.getElementById("signalList");
+
 const mlScoreEl = document.getElementById("mlScore");
 const mlMeterEl = document.getElementById("mlMeter");
 const urlScoreEl = document.getElementById("urlScore");
@@ -68,6 +71,16 @@ function renderResult(data) {
   verdictBox.dataset.level = level;
   verdictLabel.textContent = `${data.verdict} 판정`;
   verdictDetail.textContent = data.verdict_detail;
+
+  // 탐지 근거(signals): 서버가 준 문자열 목록. 없거나 비어 있으면 영역 자체를 숨긴다.
+  signalList.innerHTML = "";
+  const signals = Array.isArray(data.signals) ? data.signals : [];
+  signals.forEach((s) => {
+    const li = document.createElement("li");
+    li.textContent = s;                       // textContent 로만 넣어 문자열 안의 HTML 은 실행되지 않음
+    signalList.appendChild(li);
+  });
+  signalBox.classList.toggle("signals--hidden", signals.length === 0);
 
   mlScoreEl.textContent = `${data.ml_probability}%`;
   mlMeterEl.style.width = `${Math.min(data.ml_probability, 100)}%`;

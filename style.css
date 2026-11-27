@@ -201,6 +201,26 @@ body {
 }
 .urlItem__factors li { margin-top: 2px; }
 
+.signals {
+  margin: 14px 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  background: var(--bg-field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.signals--hidden { display: none; }
+.signals__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.signals__list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.signals__list li { margin-top: 2px; }
+
 .timing {
   margin: 16px 0 0;
   font-size: 11.5px;
