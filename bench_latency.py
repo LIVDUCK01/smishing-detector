@@ -73,20 +73,22 @@ def main():
                 client = (time.perf_counter() - t) * 1000
                 d = r.json()
                 rows.append({"case": case, "client_ms": round(client, 1), "server_ms": d.get("response_time_ms"),
-                             "verdict": d.get("verdict"), "status": r.status_code,
+                             "verdict": d.get("verdict"), "status": r.status_code, "cache_hit": d.get("cache_hit"),
                              "timed_out": any(u.get("timed_out") for u in d.get("url_details", [])),
                              "message": m[:40]})
 
     with open(a.out, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows)
 
-    print(f"\n{'케이스':<22}{'n':>4}  {'server p50':>10}{'p95':>8}  {'client p50':>10}{'p95':>8}{'p99':>8}{'max':>8}  timeout")
+    print(f"\n{'케이스':<22}{'n':>4}  {'server p50':>10}{'p95':>8}  {'client p50':>10}{'p95':>8}{'p99':>8}{'max':>8}  timeout  캐시적중")
     for case in CASES:
         rs = [r for r in rows if r["case"] == case]
         sv, cl = [r["server_ms"] for r in rs], [r["client_ms"] for r in rs]
         to = sum(r["timed_out"] for r in rs)
+        looked = [r["cache_hit"] for r in rs if r.get("cache_hit") is not None]   # 구버전 서버는 필드가 없어 '-' 로 표시
+        hit = f"{sum(looked)}/{len(looked)}" if looked else "-"                  # 외부 조회가 있었던 요청 중 캐시 적중 수
         print(f"{case:<22}{len(rs):>4}  {statistics.median(sv):>10.1f}{pct(sv,95):>8.1f}  "
-              f"{statistics.median(cl):>10.1f}{pct(cl,95):>8.1f}{pct(cl,99):>8.1f}{max(cl):>8.1f}  {to}")
+              f"{statistics.median(cl):>10.1f}{pct(cl,95):>8.1f}{pct(cl,99):>8.1f}{max(cl):>8.1f}  {to:>7}  {hit:>8}")
     allc = [r["client_ms"] for r in rows]
     print(f"\n전체 client p95 = {pct(allc,95):.1f} ms, p99 = {pct(allc,99):.1f} ms  → 상세: {a.out}")
 

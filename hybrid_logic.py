@@ -12,6 +12,9 @@ main_hybrid.py 와 evaluate.py 가 같은 함수를 쓰므로 서버와 평가 �
   5) 링크가 없어도 '메신저 ID 유도+금전 보상', '가족 사칭+번호 변경·금전 요구', '기관·금융 사칭+전화 유도·위협',
      '불법 도박·과장 부업 스팸' 패턴이 있으면 특수문자 우회를 제거한 뒤에도 '주의'로 판정한다.
   6) 링크·회신번호·사칭 유도어가 없는 순수 카드 결제·입출금 알림 형식은 문구 점수와 무관하게 '안전'.
+  7) [11-27 추가] 링크가 없고 100자 이하이며 '인증번호(코드)+4~8자리 숫자'만 있는 단순 인증문자는 '안전'.
+     인증번호를 알려 달라거나 전화·회신·금전 문구가 있으면 이 예외를 쓰지 않는다. 이 규칙은 실제 서버에서 본 오탐
+     1건([Web발신] 인증번호 입력 문자)을 보고 만든 것이라, 효과를 말하려면 설계에 쓰지 않은 평가셋이 필요하다.
 임계값(TH_*, URL_*)은 사전에 정한 초안이며, 평가셋 결과를 보고 사후에 맞춰 조정한 값이 아니다.
 """
 import re
@@ -175,6 +178,30 @@ def text_signals(text: str) -> list:
     return sig
 
 
+# 단순 인증번호 문자 안전 예외 (링크 없는 짧은 문자 한정)
+_OTP_WORD = re.compile(r'인증\s*(?:번호|코드)|확인\s*코드|OTP', re.I)
+_OTP_CODE = re.compile(r'(?<!\d)\d{4,8}(?!\d)')
+# "타인에게 알려주지 마세요" 같은 경고 문구는 정상 인증문자에 늘 붙으므로, 요구 문구 검사 전에 먼저 지운다
+_OTP_WARNING = re.compile(r'[^.!?\n]{0,15}(?:알려\s*주지|알리지|노출하지|공유하지|전달하지|말씀하지|불러\s*주지)\s*마\w*')
+# 인증번호를 알려 달라거나 어디로 보내라는 요구, 금전·사칭 표현이 있으면 예외로 보지 않는다
+_OTP_UNSAFE = re.compile(
+    r'알려|알리|불러|말씀|말해|전달|전송|보내|회신|답장|공유|문의|연락|전화|클릭|링크|상담원|담당자|'
+    r'송금|입금|이체|계좌|대출|상품권|수수료|검찰|경찰|금감원|도용|해외|결제|취소|정지|차단|비정상|오류|본인\s*아|아닐|아니면'
+)
+_OTP_MAX_LEN = 100
+
+
+def is_plain_otp(text: str) -> bool:
+    """링크가 없는 짧은 인증번호 문자 형식인지 (인증번호 단어 + 4~8자리 숫자, 요구·연락·금전 문구 없음)"""
+    if not text or len(text) > _OTP_MAX_LEN:
+        return False
+    if not _OTP_WORD.search(text) or not _OTP_CODE.search(text) or _PHONE_NO.search(text):
+        return False
+    rest = _OTP_WARNING.sub('', text)
+    _, squashed = _normalize_texts(rest)
+    return not (_OTP_UNSAFE.search(rest) or _OTP_UNSAFE.search(squashed))
+
+
 def is_card_approval(text: str) -> bool:
     """URL·회신번호·사칭유도어가 없는 순수 카드결제/입출금 알림 여부"""
     if not text:
@@ -271,6 +298,8 @@ def decide(ml_prob: float, has_url: bool, url_score: float, details: list, text:
             v, b, d = '주의', '문구', '링크는 없지만 ' + ', '.join(signals) + ' 패턴이 발견됨. 금전·개인정보 요구에 응하지 마세요 (참고용)'
         elif is_card_approval(text):
             v, b, d = '안전', '문구', '링크·요구 문구가 없는 정상 카드 결제·입출금 알림 형식입니다 (참고용)'
+        elif is_plain_otp(text):
+            v, b, d = '안전', '문구', '링크·전화번호·전달 요구가 없는 짧은 인증번호 문자 형식입니다. 인증번호는 타인에게 알려주지 마세요 (참고용)'
         elif ml_prob >= TH_HIGH:
             v, b, d = '주의', '문구', '링크가 없는 문자입니다. 문구가 스미싱과 유사하니 금전·개인정보 요구에 응하지 마세요 (참고용)'
         else:

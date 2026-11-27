@@ -79,6 +79,9 @@ def diagnose(req: MessageRequest, fast: bool = False):
     d = decide(ml_prob, has_url, url_score, details, text=msg)
     t3 = time.perf_counter()
 
+    looked = [x.get("cache_hit") for x in details if x.get("cache_hit") is not None]   # 외부 조회를 시도한 URL 만
+    cache_hit = all(looked) if looked else None
+
     return {
         "message": msg,
         "ml_probability": ml_prob,
@@ -93,6 +96,7 @@ def diagnose(req: MessageRequest, fast: bool = False):
         "signals": d.get("signals", []),                           # 탐지된 사칭·스팸 조합 신호
         "no_link_notice": not has_url,                             # 프론트에서 '링크 없음 — 문구 기준 참고용' 배지 표시용
         "provisional": bool(fast and has_url),                     # 1차(내부) 판정 — 외부 검증 전
+        "cache_hit": cache_hit,                                    # None: 외부 조회 없음 / True: 모두 캐시 / False: 하나라도 실제 조회 (url_details 에 URL별 값)
         "stage_ms": {                                              # 단계별 서버 처리 시간
             "ml": round((t1 - t0) * 1000, 1),
             "url": round((t2 - t1) * 1000, 1),

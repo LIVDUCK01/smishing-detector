@@ -331,10 +331,11 @@ def check_virustotal_domain(domain: str, timeout: float = 0.8) -> dict:
 
 
 def _query_external_parallel(host: str, max_budget_sec: float = 1.2) -> tuple:
-    """RDAP와 VirusTotal을 병렬 실행하고 도메인 단위로 캐싱하여 응답 시간 상한을 보장"""
+    """RDAP와 VirusTotal을 병렬 실행하고 도메인 단위로 캐싱하여 응답 시간 상한을 보장.
+    반환: (age_res, vt_res, cache_hit) — cache_hit 은 캐시에서 꺼냈으면 True, 실제로 조회했으면 False"""
     cached = _cache_get(host)
     if cached is not None:
-        return cached
+        return cached[0], cached[1], True
 
     pool = ThreadPoolExecutor(max_workers=2)
     fut_rdap = pool.submit(check_domain_age_rdap, host, 0.8)
@@ -351,7 +352,7 @@ def _query_external_parallel(host: str, max_budget_sec: float = 1.2) -> tuple:
 
     if age_res.get("checked") or vt_res.get("success"):
         _cache_put(host, (age_res, vt_res))
-    return age_res, vt_res
+    return age_res, vt_res, False
 
 
 # ==============================================================================
@@ -380,7 +381,8 @@ def analyze_url(url: str, network: bool = True, max_budget_sec: float = 1.5) -> 
             "vt_info": "공식 화이트리스트 조기 통과로 외부 API 조회 생략",
             "latency_ms": total_latency,
             "timing_ms": total_latency,
-            "external_mode": "network" if network else "offline"
+            "external_mode": "network" if network else "offline",
+            "cache_hit": None
         }
 
     is_known_shortener = (
@@ -485,6 +487,7 @@ def analyze_url(url: str, network: bool = True, max_budget_sec: float = 1.5) -> 
     vt_checked = False
     vt_info = ""
     vt_payload = None
+    cache_hit = None            # None: 외부 조회를 하지 않음 / True: 캐시에서 가져옴 / False: 실제로 조회함
     elapsed = time.perf_counter() - analysis_start
     remaining_budget = max(0.0, max_budget_sec - elapsed)
 
@@ -497,7 +500,7 @@ def analyze_url(url: str, network: bool = True, max_budget_sec: float = 1.5) -> 
     elif remaining_budget <= 0.1:
         vt_info = "응답 시간 상한 도달로 외부 조회 생략"
     else:
-        age_res, vt_res = _query_external_parallel(host, max_budget_sec=remaining_budget)
+        age_res, vt_res, cache_hit = _query_external_parallel(host, max_budget_sec=remaining_budget)
 
         if age_res.get("checked") and age_res.get("is_new"):
             risk_factors.append(f"개설된 지 {age_res['age_days']}일 된 신규 등록 도메인 감지 (제로데이 피싱 의심)")
@@ -545,7 +548,8 @@ def analyze_url(url: str, network: bool = True, max_budget_sec: float = 1.5) -> 
         "vt_info": vt_info,
         "latency_ms": total_latency,
         "timing_ms": total_latency,
-        "external_mode": "network" if network else "offline"
+        "external_mode": "network" if network else "offline",
+        "cache_hit": cache_hit
     }
 
 
