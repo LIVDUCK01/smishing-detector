@@ -36,9 +36,9 @@ CASES = {
         "이벤트 https://www.mozilla.org/ko/",
     ],
     "외부-단축URL": [
-        "[Web발신] 택배 도착 안내 확인하세요 bit.ly/3xYzQ12",
+        "[Web발신] 택배 도착 안내 확인하세요 https://tinyurl.com/27p8ww8d",
         "고객님 앞으로 중요 문서가 도착했습니다 https://han.gl/aQ7Zp",
-        "[안내] 미수령 택배 확인 vo.la/Wm5dX",
+        "[안내] 미수령 택배 확인 https://tinyurl.com/pru4dtne",
     ],
 }
 

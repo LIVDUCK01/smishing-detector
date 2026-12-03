@@ -1,0 +1,131 @@
+﻿case,client_ms,server_ms,verdict,status,cache_hit,timed_out,message
+링크없음,178.6,11.1,안전,200,,False,[Web발신] 인증번호 [482913]를 입력해주세요.
+링크없음,164.1,1.46,주의,200,,False,엄마 나 지금 폰 고장나서 문자해. 카톡 ID 알려줄게 급해
+링크없음,166.4,1.28,안전,200,,False,[Web발신] 인증번호 [482913]를 입력해주세요.
+링크없음,164.1,1.14,주의,200,,False,엄마 나 지금 폰 고장나서 문자해. 카톡 ID 알려줄게 급해
+링크없음,168.8,1.27,안전,200,,False,[Web발신] 인증번호 [482913]를 입력해주세요.
+링크없음,409.5,1.19,주의,200,,False,엄마 나 지금 폰 고장나서 문자해. 카톡 ID 알려줄게 급해
+링크없음,161.7,1.36,안전,200,,False,[Web발신] 인증번호 [482913]를 입력해주세요.
+링크없음,148.8,1.54,주의,200,,False,엄마 나 지금 폰 고장나서 문자해. 카톡 ID 알려줄게 급해
+링크없음,163.2,1.16,안전,200,,False,[Web발신] 인증번호 [482913]를 입력해주세요.
+링크없음,155.0,1.52,주의,200,,False,엄마 나 지금 폰 고장나서 문자해. 카톡 ID 알려줄게 급해
+링크없음,150.4,1.43,안전,200,,False,[Web발신] 인증번호 [482913]를 입력해주세요.
+링크없음,147.5,1.51,주의,200,,False,엄마 나 지금 폰 고장나서 문자해. 카톡 ID 알려줄게 급해
+링크없음,166.2,1.46,안전,200,,False,[Web발신] 인증번호 [482913]를 입력해주세요.
+링크없음,149.3,1.24,주의,200,,False,엄마 나 지금 폰 고장나서 문자해. 카톡 ID 알려줄게 급해
+링크없음,148.8,1.21,안전,200,,False,[Web발신] 인증번호 [482913]를 입력해주세요.
+링크없음,148.4,1.17,주의,200,,False,엄마 나 지금 폰 고장나서 문자해. 카톡 ID 알려줄게 급해
+링크없음,145.3,1.38,안전,200,,False,[Web발신] 인증번호 [482913]를 입력해주세요.
+링크없음,150.5,1.49,주의,200,,False,엄마 나 지금 폰 고장나서 문자해. 카톡 ID 알려줄게 급해
+링크없음,148.9,1.14,안전,200,,False,[Web발신] 인증번호 [482913]를 입력해주세요.
+링크없음,153.5,1.17,주의,200,,False,엄마 나 지금 폰 고장나서 문자해. 카톡 ID 알려줄게 급해
+내부-공식도메인,157.4,1.36,안전,200,,False,[한진택배] 고객님의 상품이 내일 배송될 예정입니다. 배송조회 https
+내부-공식도메인,163.9,1.28,안전,200,,False,[CJ대한통운] 택배가 오늘 오후 배송됩니다. https://www.cj
+내부-공식도메인,169.5,1.48,안전,200,,False,[국민은행] 보안 안내 https://www.kbstar.com
+내부-공식도메인,149.4,1.65,안전,200,,False,[한진택배] 고객님의 상품이 내일 배송될 예정입니다. 배송조회 https
+내부-공식도메인,151.7,1.26,안전,200,,False,[CJ대한통운] 택배가 오늘 오후 배송됩니다. https://www.cj
+내부-공식도메인,144.9,1.19,안전,200,,False,[국민은행] 보안 안내 https://www.kbstar.com
+내부-공식도메인,166.2,1.27,안전,200,,False,[한진택배] 고객님의 상품이 내일 배송될 예정입니다. 배송조회 https
+내부-공식도메인,160.7,1.22,안전,200,,False,[CJ대한통운] 택배가 오늘 오후 배송됩니다. https://www.cj
+내부-공식도메인,166.3,1.16,안전,200,,False,[국민은행] 보안 안내 https://www.kbstar.com
+내부-공식도메인,153.9,1.18,안전,200,,False,[한진택배] 고객님의 상품이 내일 배송될 예정입니다. 배송조회 https
+내부-공식도메인,150.0,1.24,안전,200,,False,[CJ대한통운] 택배가 오늘 오후 배송됩니다. https://www.cj
+내부-공식도메인,168.3,1.25,안전,200,,False,[국민은행] 보안 안내 https://www.kbstar.com
+내부-공식도메인,149.9,1.26,안전,200,,False,[한진택배] 고객님의 상품이 내일 배송될 예정입니다. 배송조회 https
+내부-공식도메인,151.4,1.34,안전,200,,False,[CJ대한통운] 택배가 오늘 오후 배송됩니다. https://www.cj
+내부-공식도메인,148.2,1.12,안전,200,,False,[국민은행] 보안 안내 https://www.kbstar.com
+내부-공식도메인,147.2,1.32,안전,200,,False,[한진택배] 고객님의 상품이 내일 배송될 예정입니다. 배송조회 https
+내부-공식도메인,158.9,1.6,안전,200,,False,[CJ대한통운] 택배가 오늘 오후 배송됩니다. https://www.cj
+내부-공식도메인,155.1,1.15,안전,200,,False,[국민은행] 보안 안내 https://www.kbstar.com
+내부-공식도메인,159.2,1.34,안전,200,,False,[한진택배] 고객님의 상품이 내일 배송될 예정입니다. 배송조회 https
+내부-공식도메인,161.9,1.19,안전,200,,False,[CJ대한통운] 택배가 오늘 오후 배송됩니다. https://www.cj
+내부-공식도메인,158.4,1.61,안전,200,,False,[국민은행] 보안 안내 https://www.kbstar.com
+내부-공식도메인,152.4,1.54,안전,200,,False,[한진택배] 고객님의 상품이 내일 배송될 예정입니다. 배송조회 https
+내부-공식도메인,151.2,1.29,안전,200,,False,[CJ대한통운] 택배가 오늘 오후 배송됩니다. https://www.cj
+내부-공식도메인,146.6,1.47,안전,200,,False,[국민은행] 보안 안내 https://www.kbstar.com
+내부-공식도메인,155.4,1.23,안전,200,,False,[한진택배] 고객님의 상품이 내일 배송될 예정입니다. 배송조회 https
+내부-공식도메인,149.3,1.39,안전,200,,False,[CJ대한통운] 택배가 오늘 오후 배송됩니다. https://www.cj
+내부-공식도메인,164.7,1.12,안전,200,,False,[국민은행] 보안 안내 https://www.kbstar.com
+내부-공식도메인,146.1,1.58,안전,200,,False,[한진택배] 고객님의 상품이 내일 배송될 예정입니다. 배송조회 https
+내부-공식도메인,144.3,1.28,안전,200,,False,[CJ대한통운] 택배가 오늘 오후 배송됩니다. https://www.cj
+내부-공식도메인,151.9,1.45,안전,200,,False,[국민은행] 보안 안내 https://www.kbstar.com
+내부-정적고위험(IP/apk),150.9,3.1,위험,200,,False,[국제발신] 해외직구 승인 안내: http://192.168.1.100:
+내부-정적고위험(IP/apk),172.6,1.48,위험,200,,False,택배 확인 http://203.0.113.7/app.apk
+내부-정적고위험(IP/apk),148.8,1.31,위험,200,,False,[국제발신] 해외직구 승인 안내: http://192.168.1.100:
+내부-정적고위험(IP/apk),178.7,1.67,위험,200,,False,택배 확인 http://203.0.113.7/app.apk
+내부-정적고위험(IP/apk),146.8,1.51,위험,200,,False,[국제발신] 해외직구 승인 안내: http://192.168.1.100:
+내부-정적고위험(IP/apk),146.7,1.32,위험,200,,False,택배 확인 http://203.0.113.7/app.apk
+내부-정적고위험(IP/apk),149.6,1.91,위험,200,,False,[국제발신] 해외직구 승인 안내: http://192.168.1.100:
+내부-정적고위험(IP/apk),147.7,1.6,위험,200,,False,택배 확인 http://203.0.113.7/app.apk
+내부-정적고위험(IP/apk),149.9,1.61,위험,200,,False,[국제발신] 해외직구 승인 안내: http://192.168.1.100:
+내부-정적고위험(IP/apk),151.9,1.67,위험,200,,False,택배 확인 http://203.0.113.7/app.apk
+내부-정적고위험(IP/apk),153.9,3.53,위험,200,,False,[국제발신] 해외직구 승인 안내: http://192.168.1.100:
+내부-정적고위험(IP/apk),150.1,1.64,위험,200,,False,택배 확인 http://203.0.113.7/app.apk
+내부-정적고위험(IP/apk),151.5,2.84,위험,200,,False,[국제발신] 해외직구 승인 안내: http://192.168.1.100:
+내부-정적고위험(IP/apk),145.8,1.8,위험,200,,False,택배 확인 http://203.0.113.7/app.apk
+내부-정적고위험(IP/apk),154.4,1.86,위험,200,,False,[국제발신] 해외직구 승인 안내: http://192.168.1.100:
+내부-정적고위험(IP/apk),149.8,1.69,위험,200,,False,택배 확인 http://203.0.113.7/app.apk
+내부-정적고위험(IP/apk),159.1,1.43,위험,200,,False,[국제발신] 해외직구 승인 안내: http://192.168.1.100:
+내부-정적고위험(IP/apk),150.5,1.32,위험,200,,False,택배 확인 http://203.0.113.7/app.apk
+내부-정적고위험(IP/apk),149.8,1.59,위험,200,,False,[국제발신] 해외직구 승인 안내: http://192.168.1.100:
+내부-정적고위험(IP/apk),162.2,1.29,위험,200,,False,택배 확인 http://203.0.113.7/app.apk
+외부-일반도메인,937.0,785.94,안전,200,False,False,행사 안내 https://www.python.org/about/
+외부-일반도메인,783.2,602.66,주의,200,False,False,자료 확인 https://www.wikipedia.org/
+외부-일반도메인,956.0,808.09,안전,200,False,False,이벤트 https://www.mozilla.org/ko/
+외부-일반도메인,153.9,1.87,안전,200,True,False,행사 안내 https://www.python.org/about/
+외부-일반도메인,148.9,1.51,주의,200,True,False,자료 확인 https://www.wikipedia.org/
+외부-일반도메인,152.3,1.96,안전,200,True,False,이벤트 https://www.mozilla.org/ko/
+외부-일반도메인,147.3,1.45,안전,200,True,False,행사 안내 https://www.python.org/about/
+외부-일반도메인,149.1,1.8,주의,200,True,False,자료 확인 https://www.wikipedia.org/
+외부-일반도메인,149.3,1.87,안전,200,True,False,이벤트 https://www.mozilla.org/ko/
+외부-일반도메인,152.6,1.67,안전,200,True,False,행사 안내 https://www.python.org/about/
+외부-일반도메인,144.8,1.6,주의,200,True,False,자료 확인 https://www.wikipedia.org/
+외부-일반도메인,146.1,1.66,안전,200,True,False,이벤트 https://www.mozilla.org/ko/
+외부-일반도메인,158.5,1.81,안전,200,True,False,행사 안내 https://www.python.org/about/
+외부-일반도메인,156.2,1.87,주의,200,True,False,자료 확인 https://www.wikipedia.org/
+외부-일반도메인,147.8,1.61,안전,200,True,False,이벤트 https://www.mozilla.org/ko/
+외부-일반도메인,159.8,1.97,안전,200,True,False,행사 안내 https://www.python.org/about/
+외부-일반도메인,150.3,1.89,주의,200,True,False,자료 확인 https://www.wikipedia.org/
+외부-일반도메인,155.5,1.85,안전,200,True,False,이벤트 https://www.mozilla.org/ko/
+외부-일반도메인,152.4,1.73,안전,200,True,False,행사 안내 https://www.python.org/about/
+외부-일반도메인,147.6,1.84,주의,200,True,False,자료 확인 https://www.wikipedia.org/
+외부-일반도메인,147.3,2.04,안전,200,True,False,이벤트 https://www.mozilla.org/ko/
+외부-일반도메인,152.7,3.05,안전,200,True,False,행사 안내 https://www.python.org/about/
+외부-일반도메인,149.3,1.99,주의,200,True,False,자료 확인 https://www.wikipedia.org/
+외부-일반도메인,151.7,2.36,안전,200,True,False,이벤트 https://www.mozilla.org/ko/
+외부-일반도메인,156.7,3.39,안전,200,True,False,행사 안내 https://www.python.org/about/
+외부-일반도메인,153.4,1.93,주의,200,True,False,자료 확인 https://www.wikipedia.org/
+외부-일반도메인,157.1,1.95,안전,200,True,False,이벤트 https://www.mozilla.org/ko/
+외부-일반도메인,153.6,1.8,안전,200,True,False,행사 안내 https://www.python.org/about/
+외부-일반도메인,146.5,1.9,주의,200,True,False,자료 확인 https://www.wikipedia.org/
+외부-일반도메인,147.0,1.89,안전,200,True,False,이벤트 https://www.mozilla.org/ko/
+외부-단축URL,586.9,439.33,위험,200,True,False,[Web발신] 택배 도착 안내 확인하세요 https://tinyurl.c
+외부-단축URL,1381.3,1233.19,위험,200,False,False,고객님 앞으로 중요 문서가 도착했습니다 https://han.gl/aQ7
+외부-단축URL,1018.9,869.81,위험,200,True,False,[안내] 미수령 택배 확인 https://tinyurl.com/pru4d
+외부-단축URL,589.3,442.71,위험,200,True,False,[Web발신] 택배 도착 안내 확인하세요 https://tinyurl.c
+외부-단축URL,463.5,316.71,위험,200,True,False,고객님 앞으로 중요 문서가 도착했습니다 https://han.gl/aQ7
+외부-단축URL,916.2,769.17,위험,200,True,False,[안내] 미수령 택배 확인 https://tinyurl.com/pru4d
+외부-단축URL,522.6,378.1,위험,200,True,False,[Web발신] 택배 도착 안내 확인하세요 https://tinyurl.c
+외부-단축URL,736.9,572.97,위험,200,True,False,고객님 앞으로 중요 문서가 도착했습니다 https://han.gl/aQ7
+외부-단축URL,983.2,837.68,위험,200,True,False,[안내] 미수령 택배 확인 https://tinyurl.com/pru4d
+외부-단축URL,584.6,436.23,위험,200,True,False,[Web발신] 택배 도착 안내 확인하세요 https://tinyurl.c
+외부-단축URL,534.7,386.58,위험,200,True,False,고객님 앞으로 중요 문서가 도착했습니다 https://han.gl/aQ7
+외부-단축URL,987.7,842.18,위험,200,True,False,[안내] 미수령 택배 확인 https://tinyurl.com/pru4d
+외부-단축URL,647.8,500.6,위험,200,True,False,[Web발신] 택배 도착 안내 확인하세요 https://tinyurl.c
+외부-단축URL,388.4,242.19,위험,200,True,False,고객님 앞으로 중요 문서가 도착했습니다 https://han.gl/aQ7
+외부-단축URL,852.7,708.83,위험,200,True,False,[안내] 미수령 택배 확인 https://tinyurl.com/pru4d
+외부-단축URL,558.3,407.27,위험,200,True,False,[Web발신] 택배 도착 안내 확인하세요 https://tinyurl.c
+외부-단축URL,652.4,501.74,위험,200,True,False,고객님 앞으로 중요 문서가 도착했습니다 https://han.gl/aQ7
+외부-단축URL,873.7,724.54,위험,200,True,False,[안내] 미수령 택배 확인 https://tinyurl.com/pru4d
+외부-단축URL,497.4,351.2,위험,200,True,False,[Web발신] 택배 도착 안내 확인하세요 https://tinyurl.c
+외부-단축URL,370.2,224.87,위험,200,True,False,고객님 앞으로 중요 문서가 도착했습니다 https://han.gl/aQ7
+외부-단축URL,962.1,812.09,위험,200,True,False,[안내] 미수령 택배 확인 https://tinyurl.com/pru4d
+외부-단축URL,671.9,519.64,위험,200,True,False,[Web발신] 택배 도착 안내 확인하세요 https://tinyurl.c
+외부-단축URL,466.6,309.0,위험,200,True,False,고객님 앞으로 중요 문서가 도착했습니다 https://han.gl/aQ7
+외부-단축URL,936.3,782.09,위험,200,True,False,[안내] 미수령 택배 확인 https://tinyurl.com/pru4d
+외부-단축URL,469.2,321.52,위험,200,True,False,[Web발신] 택배 도착 안내 확인하세요 https://tinyurl.c
+외부-단축URL,409.1,259.67,위험,200,True,False,고객님 앞으로 중요 문서가 도착했습니다 https://han.gl/aQ7
+외부-단축URL,890.1,735.84,위험,200,True,False,[안내] 미수령 택배 확인 https://tinyurl.com/pru4d
+외부-단축URL,503.1,355.7,위험,200,True,False,[Web발신] 택배 도착 안내 확인하세요 https://tinyurl.c
+외부-단축URL,478.0,324.94,위험,200,True,False,고객님 앞으로 중요 문서가 도착했습니다 https://han.gl/aQ7
+외부-단축URL,949.5,801.11,위험,200,True,False,[안내] 미수령 택배 확인 https://tinyurl.com/pru4d
