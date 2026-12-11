@@ -37,13 +37,19 @@ VT_BAD = {"data": {"attributes": {"last_analysis_stats": {
 
 @pytest.fixture(autouse=True)
 def clean_state(monkeypatch):
-    """테스트마다 캐시를 비우고 API 키를 가짜 값으로, RDAP 는 미조회로 고정한다."""
+    """테스트마다 캐시·분당 가드 상태를 비우고 API 키를 가짜 값으로, RDAP 는 미조회로 고정한다.
+    분당 가드는 기본적으로 끄고(VT_MAX_PER_MIN=0, 429 정지 없음), 가드 테스트(5번)에서만 켠다."""
     uc._EXTERNAL_DOMAIN_CACHE.clear()
+    uc._VT_CALL_TIMES.clear()
+    monkeypatch.setattr(uc, "_VT_BLOCKED_UNTIL", 0.0)
     monkeypatch.setattr(uc, "VIRUSTOTAL_API_KEY", FAKE_KEY)
     monkeypatch.setattr(uc, "check_domain_age_rdap", lambda host, timeout=0.8: {"checked": False})
     monkeypatch.delenv("URL_CACHE_TTL", raising=False)
+    monkeypatch.setenv("VT_MAX_PER_MIN", "0")
+    monkeypatch.setattr(uc, "_vt_backoff", lambda: None)
     yield
     uc._EXTERNAL_DOMAIN_CACHE.clear()
+    uc._VT_CALL_TIMES.clear()
 
 
 # ---------------------------------------------------------------- 1) check_virustotal_domain
@@ -334,3 +340,150 @@ def test_analyze_url_with_internal_redirect(fake_dns):
     assert r["vt_status"] == "skipped_ip"
     assert any("IP" in f for f in r["risk_factors"])
     g.assert_not_called()
+
+
+# ---------------------------------------------------------------- 5) VirusTotal 분당 호출 가드
+import threading as _threading  # noqa: E402
+
+_REAL_BACKOFF = uc._vt_backoff      # fixture 가 no-op 로 바꾸기 전 원본
+
+
+class _Clock:
+    def __init__(self):
+        self.t = 1000.0
+
+    def __call__(self):
+        return self.t
+
+
+@pytest.fixture
+def guard(monkeypatch):
+    """가드를 켜고(기본 4회/분), 시계를 테스트가 직접 움직일 수 있게 한다."""
+    clock = _Clock()
+    monkeypatch.setattr(uc, "_vt_now", clock)
+    monkeypatch.setattr(uc, "_vt_backoff", _REAL_BACKOFF)
+    monkeypatch.delenv("VT_MAX_PER_MIN", raising=False)
+    return clock
+
+
+def _vt(domain="a-test.com"):
+    return uc.check_virustotal_domain(domain)
+
+
+def test_guard_blocks_fifth_call(guard):
+    with mock.patch.object(uc.requests, "get", return_value=_resp(200, VT_CLEAN)) as g:
+        codes = [_vt(f"d{i}-test.com")["code"] for i in range(5)]
+    assert codes == ["checked"] * 4 + ["rate_limited"]
+    assert g.call_count == 4, "5번째는 VT 로 요청이 나가면 안 된다"
+
+
+def test_guard_window_slides(guard):
+    with mock.patch.object(uc.requests, "get", return_value=_resp(200, VT_CLEAN)) as g:
+        for i in range(4):            # t=1000,1010,1020,1030
+            assert _vt()["code"] == "checked"
+            guard.t += 10
+        guard.t = 1059.0
+        assert _vt()["code"] == "rate_limited"
+        guard.t = 1060.1              # 첫 호출(t=1000)이 창 밖으로 빠짐
+        assert _vt()["code"] == "checked"
+        assert _vt()["code"] == "rate_limited"
+    assert g.call_count == 5
+
+
+def test_guard_env_override(guard, monkeypatch):
+    monkeypatch.setenv("VT_MAX_PER_MIN", "2")
+    with mock.patch.object(uc.requests, "get", return_value=_resp(200, VT_CLEAN)) as g:
+        codes = [_vt()["code"] for _ in range(3)]
+    assert codes == ["checked", "checked", "rate_limited"] and g.call_count == 2
+
+
+def test_guard_disabled_with_zero(guard, monkeypatch):
+    monkeypatch.setenv("VT_MAX_PER_MIN", "0")
+    with mock.patch.object(uc.requests, "get", return_value=_resp(200, VT_CLEAN)) as g:
+        codes = {_vt()["code"] for _ in range(10)}
+    assert codes == {"checked"} and g.call_count == 10
+
+
+def test_sent_requests_count_even_if_they_fail(guard):
+    """시간 초과·404 도 VT 로 요청은 나갔으므로 횟수에 들어간다"""
+    with mock.patch.object(uc.requests, "get", side_effect=requests.exceptions.Timeout()) as g:
+        codes = [_vt()["code"] for _ in range(5)]
+    assert codes == ["timeout"] * 4 + ["rate_limited"] and g.call_count == 4
+
+
+def test_no_key_not_counted(guard, monkeypatch):
+    monkeypatch.setattr(uc, "VIRUSTOTAL_API_KEY", "")
+    for _ in range(10):
+        assert _vt()["code"] == "no_key"
+    monkeypatch.setattr(uc, "VIRUSTOTAL_API_KEY", FAKE_KEY)
+    with mock.patch.object(uc.requests, "get", return_value=_resp(200, VT_CLEAN)) as g:
+        codes = [_vt()["code"] for _ in range(5)]
+    assert codes == ["checked"] * 4 + ["rate_limited"] and g.call_count == 4
+
+
+def test_cache_hit_not_counted(guard):
+    with mock.patch.object(uc.requests, "get", return_value=_resp(200, VT_CLEAN)) as g:
+        for _ in range(10):
+            uc._query_external_parallel("cached-test.com", max_budget_sec=1.0)
+        assert g.call_count == 1
+        for i in range(3):
+            _, vt, _ = uc._query_external_parallel(f"other{i}-test.com", max_budget_sec=1.0)
+            assert vt["code"] == "checked"
+        _, vt, _ = uc._query_external_parallel("one-more-test.com", max_budget_sec=1.0)
+    assert vt["code"] == "rate_limited" and g.call_count == 4
+
+
+def test_guard_result_not_cached(guard):
+    """가드에 걸린 결과를 캐시하면 TTL(10분) 동안 VT 없이 판정되므로 캐시하지 않는다"""
+    with mock.patch.object(uc.requests, "get", return_value=_resp(200, VT_CLEAN)):
+        for i in range(4):
+            _vt(f"fill{i}-test.com")
+        _, vt, _ = uc._query_external_parallel("late-test.com", max_budget_sec=1.0)
+        assert vt["code"] == "rate_limited"
+        assert "late-test.com" not in uc._EXTERNAL_DOMAIN_CACHE
+        guard.t += 61
+        _, vt, hit = uc._query_external_parallel("late-test.com", max_budget_sec=1.0)
+    assert vt["code"] == "checked" and hit is False
+
+
+def test_real_429_pauses_for_a_minute(guard):
+    """VT 가 실제로 429 를 주면 60초 동안 요청하지 않는다(일일 한도 소진·키 공유 대비)"""
+    with mock.patch.object(uc.requests, "get", return_value=_resp(429)) as g:
+        assert _vt()["code"] == "rate_limited"
+        guard.t += 30
+        assert _vt()["code"] == "rate_limited"
+        assert g.call_count == 1
+    guard.t += 31
+    with mock.patch.object(uc.requests, "get", return_value=_resp(200, VT_CLEAN)) as g:
+        assert _vt()["code"] == "checked"
+        assert g.call_count == 1
+
+
+def test_guard_is_thread_safe(guard):
+    """동시에 20개 요청이 와도 VT 로는 정확히 4건만 나간다"""
+    barrier = _threading.Barrier(20)
+    codes = []
+
+    def worker(i):
+        barrier.wait()
+        codes.append(_vt(f"t{i}-test.com")["code"])
+
+    with mock.patch.object(uc.requests, "get", return_value=_resp(200, VT_CLEAN)) as g:
+        threads = [_threading.Thread(target=worker, args=(i,)) for i in range(20)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    assert g.call_count == 4
+    assert codes.count("checked") == 4 and codes.count("rate_limited") == 16
+
+
+def test_analyze_url_when_guard_hit(guard):
+    """analyze_url 결과: rate_limited 상태, virustotal 은 None(깨끗함으로 보이지 않음)"""
+    with mock.patch.object(uc.requests, "get", return_value=_resp(200, VT_CLEAN)):
+        for i in range(4):
+            _vt(f"fill{i}-test.com")
+        r = uc.analyze_url("https://mygarden-test.net/", network=True)
+    assert r["vt_status"] == "rate_limited"
+    assert r["virustotal"] is None and r["vt_checked"] is False
+    assert "분당" in r["vt_info"]

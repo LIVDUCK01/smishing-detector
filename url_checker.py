@@ -348,11 +348,52 @@ def match_smart_keywords(target_text: str) -> list:
     return list(dict.fromkeys(matched))
 
 
+# VirusTotal 분당 호출 가드 ---------------------------------------------------------------
+# 무료 키는 분당 4회 제한이라, 넘기면 VT 가 429 를 주고 그동안의 조회가 전부 실패한다(시연 중 위험).
+# 최근 60초 동안 실제로 보낸 요청 수를 세어 상한에 닿으면 요청하지 않고 rate_limited 를 돌려준다.
+#   VT_MAX_PER_MIN : 분당 최대 호출 수. 기본 4. 0 이면 가드를 끈다(유료 키 등). 호출 때마다 읽는다.
+# VT 가 실제로 429 를 주면(일일 한도 소진·다른 프로세스와 키 공유 등) 60초 동안 호출을 멈춘다.
+# 캐시 적중·키 미설정은 요청을 보내지 않으므로 횟수에 들어가지 않는다.
+_VT_WINDOW_SEC = 60.0
+_VT_CALL_TIMES = []          # 최근 요청 시각(monotonic)
+_VT_BLOCKED_UNTIL = 0.0      # VT 가 429 를 준 뒤 호출을 멈추는 시각
+_VT_LOCK = threading.Lock()
+
+
+def _vt_now() -> float:
+    return time.monotonic()
+
+
+def _vt_try_acquire() -> bool:
+    """요청 1회 분량의 자리를 확보하면 True. 확인과 기록을 한 번에 해서 동시 요청에서도 상한을 넘지 않는다."""
+    limit = int(_env_number("VT_MAX_PER_MIN", 4))
+    now = _vt_now()
+    with _VT_LOCK:
+        if now < _VT_BLOCKED_UNTIL:
+            return False
+        if limit <= 0:
+            return True
+        _VT_CALL_TIMES[:] = [t for t in _VT_CALL_TIMES if now - t < _VT_WINDOW_SEC]
+        if len(_VT_CALL_TIMES) >= limit:
+            return False
+        _VT_CALL_TIMES.append(now)
+        return True
+
+
+def _vt_backoff() -> None:
+    global _VT_BLOCKED_UNTIL
+    with _VT_LOCK:
+        _VT_BLOCKED_UNTIL = _vt_now() + _VT_WINDOW_SEC
+
+
 def check_virustotal_domain(domain: str, timeout: float = 0.8) -> dict:
     """반환 dict 의 code 는 analyze_url() 결과의 vt_status 로 그대로 전달된다.
     checked / not_found / no_key / rate_limited / timeout / error"""
     if not VIRUSTOTAL_API_KEY or "여기에_" in VIRUSTOTAL_API_KEY:
         return {"success": False, "code": "no_key", "reason": "API 키 미설정 (자체 4-Layer 엔진 단독 처리)"}
+
+    if not _vt_try_acquire():
+        return {"success": False, "code": "rate_limited", "reason": "분당 호출 한도 도달로 조회 생략"}
 
     vt_url = f"https://www.virustotal.com/api/v3/domains/{domain}"
     headers = {
@@ -375,6 +416,7 @@ def check_virustotal_domain(domain: str, timeout: float = 0.8) -> dict:
         elif res.status_code == 404:
             return {"success": False, "code": "not_found", "reason": "VirusTotal DB 미등록 도메인"}
         elif res.status_code == 429:
+            _vt_backoff()
             return {"success": False, "code": "rate_limited", "reason": "HTTP 429"}
         else:
             return {"success": False, "code": "error", "reason": f"HTTP {res.status_code}"}
@@ -404,10 +446,9 @@ def _query_external_parallel(host: str, max_budget_sec: float = 1.2) -> tuple:
     )
     pool.shutdown(wait=False, cancel_futures=True)
 
-    # VirusTotal 이 일시 실패(429·시간 초과 등)한 결과는 캐시하지 않는다. 캐시하면 TTL 동안 같은 도메인이
+    # VirusTotal 이 일시 실패(429·분당 가드·시간 초과 등)한 결과는 캐시하지 않는다. 캐시하면 TTL 동안 같은 도메인이
     # VirusTotal 없이 판정돼 verified/unverified 상태가 달라진다. 키 미설정·DB 미등록은 재조회해도 같으므로 캐시한다.
-    vt_reason = vt_res.get("reason", "")
-    vt_stable = vt_res.get("success") or "키 미설정" in vt_reason or "미등록" in vt_reason
+    vt_stable = vt_res.get("success") or vt_res.get("code") in ("no_key", "not_found")
     if vt_stable and (age_res.get("checked") or vt_res.get("success")):
         _cache_put(host, (age_res, vt_res))
     return age_res, vt_res, False
