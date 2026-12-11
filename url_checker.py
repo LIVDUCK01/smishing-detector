@@ -350,7 +350,11 @@ def _query_external_parallel(host: str, max_budget_sec: float = 1.2) -> tuple:
     )
     pool.shutdown(wait=False, cancel_futures=True)
 
-    if age_res.get("checked") or vt_res.get("success"):
+    # VirusTotal 이 일시 실패(429·시간 초과 등)한 결과는 캐시하지 않는다. 캐시하면 TTL 동안 같은 도메인이
+    # VirusTotal 없이 판정돼 verified/unverified 상태가 달라진다. 키 미설정·DB 미등록은 재조회해도 같으므로 캐시한다.
+    vt_reason = vt_res.get("reason", "")
+    vt_stable = vt_res.get("success") or "키 미설정" in vt_reason or "미등록" in vt_reason
+    if vt_stable and (age_res.get("checked") or vt_res.get("success")):
         _cache_put(host, (age_res, vt_res))
     return age_res, vt_res, False
 
