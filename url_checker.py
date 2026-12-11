@@ -3,6 +3,7 @@ import io
 import sys
 import os
 import re
+import socket
 import ipaddress
 import time
 import threading
@@ -198,6 +199,45 @@ def extract_urls(text: str) -> list:
     return urls
 
 
+# 리다이렉트 추적용 SSRF 방어 ------------------------------------------------------------
+# 서버가 단축 URL 의 Location 을 따라가며 직접 HEAD 요청을 보내므로, 공격자가 Location 을
+# 127.0.0.1·사설망·클라우드 메타데이터(169.254.169.254) 등으로 돌리면 서버 내부를 찌를 수 있다.
+# 그래서 매 홉마다 '요청을 보내기 전에' 호스트를 DNS 로 풀어 모든 주소가 공인 IP 인지 확인한다.
+_DNS_POOL = ThreadPoolExecutor(max_workers=4)
+
+
+def _ip_is_public(ip: ipaddress._BaseAddress) -> bool:
+    mapped = getattr(ip, "ipv4_mapped", None)        # ::ffff:127.0.0.1 같은 IPv4 매핑 주소
+    if mapped is not None:
+        ip = mapped
+    return ip.is_global and not ip.is_multicast
+
+
+def _host_is_safe_to_request(host: str, timeout: float) -> bool:
+    """host 가 가리키는 모든 IP 가 공인 주소이면 True. DNS 실패·시간 초과도 False(요청하지 않음).
+    10진수(2130706433)·16진수(0x7f000001) 같은 변형 IP 표기도 getaddrinfo 가 실제 주소로 풀어 준다."""
+    if not host:
+        return False
+    host = host.strip("[]").lower()
+    if host == "localhost" or host.endswith(".localhost"):
+        return False
+    try:
+        return _ip_is_public(ipaddress.ip_address(host))
+    except ValueError:
+        pass
+    try:
+        infos = _DNS_POOL.submit(socket.getaddrinfo, host, None).result(timeout=max(0.05, timeout))
+    except Exception:
+        return False
+    addrs = set()
+    for info in infos:
+        try:
+            addrs.add(ipaddress.ip_address(info[4][0].split("%")[0]))
+        except ValueError:
+            return False
+    return bool(addrs) and all(_ip_is_public(a) for a in addrs)
+
+
 def resolve_redirect(url: str, timeout: float = 0.8, max_hops: int = 5) -> str:
     """단축 URL 의 최종 목적지를 돌려준다. Location 헤더만 읽고 목적지 서버에는 접속하지 않는다.
 
@@ -205,6 +245,10 @@ def resolve_redirect(url: str, timeout: float = 0.8, max_hops: int = 5) -> str:
     예외가 나서 원래 단축 URL 을 그대로 돌려줬다(리다이렉트 정보 소실 → '목적지 불명' 으로만 처리됨).
     피싱 사이트는 신고로 차단되는 경우가 많아 그 상황이 흔하다. 지금은 홉마다 Location 만 읽는다.
     timeout 은 전체 시간 상한이다(홉마다 남은 시간만큼만 기다림).
+
+    SSRF 방어: 각 홉에 요청하기 전에 _host_is_safe_to_request() 로 확인하고, 내부 주소면 요청하지 않고
+    그 주소를 그대로 돌려준다(최종 목적지로 표시돼 IP 규칙 등으로 판정되지만 서버는 접속하지 않음).
+    남는 한계: 확인 후 실제 요청 사이에 DNS 응답이 바뀌는 DNS rebinding 은 막지 못한다.
     """
     headers = {
         'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15'
@@ -212,6 +256,11 @@ def resolve_redirect(url: str, timeout: float = 0.8, max_hops: int = 5) -> str:
     deadline = time.monotonic() + timeout
     current = url
     for _ in range(max_hops):
+        left = deadline - time.monotonic()
+        if left <= 0:
+            break
+        if not _host_is_safe_to_request(urlparse(current).hostname or "", left):
+            break                                   # 내부·사설 주소 또는 DNS 실패 → 요청하지 않음
         left = deadline - time.monotonic()
         if left <= 0:
             break
