@@ -22,6 +22,7 @@ finally:
 check_message_urls, strip_urls_for_ml = url_checker.check_message_urls, url_checker.strip_urls_for_ml
 
 from hybrid_logic import decide
+from normalize_detect import normalize_for_detection   # URL 난독화(hxxp, [.], 전각 문자 등) 정규화
 
 app = FastAPI(title="스미싱 실시간 하이브리드 탐지 API (URL 우선)")
 app.add_middleware(
@@ -67,12 +68,13 @@ def diagnose(req: MessageRequest, fast: bool = False):
     if not msg:
         return {"error": "message가 비어 있습니다."}
 
+    det_msg = normalize_for_detection(msg)    # 탐지(URL 추출·ML 입력)에만 정규화본을 쓰고, 응답의 message 는 원문 그대로
     ml_prob = 0.0
     if ml_available:   # 학습 때와 같은 전처리(URL 제거)
-        ml_prob = round(model.predict_proba(vectorizer.transform([strip_urls_for_ml(msg)]))[0][pos_col] * 100, 1)
+        ml_prob = round(model.predict_proba(vectorizer.transform([strip_urls_for_ml(det_msg)]))[0][pos_col] * 100, 1)
     t1 = time.perf_counter()
 
-    url_res = check_message_urls(msg, network=not fast)
+    url_res = check_message_urls(det_msg, network=not fast)
     url_score, has_url, details = url_res.get("max_risk_score", 0), url_res.get("has_url", False), url_res.get("results", [])
     t2 = time.perf_counter()
 
