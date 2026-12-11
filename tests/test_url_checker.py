@@ -195,3 +195,142 @@ def test_every_result_has_valid_vt_status():
     allowed = SKIP_STATUSES | UNVERIFIED_STATUSES | {"checked"}
     for item in out["results"]:
         assert item["vt_status"] in allowed, item
+
+
+# ---------------------------------------------------------------- 4) 리다이렉트 SSRF 방어
+import re as _re  # noqa: E402
+import socket as _socket  # noqa: E402
+import time as _time  # noqa: E402
+
+_REAL_GETADDRINFO = _socket.getaddrinfo
+_FAKE_DNS = {
+    "me2.do": ["93.184.216.34"],
+    "bit.ly": ["93.184.216.40"],
+    "evil-public.test": ["93.184.216.35"],
+    "internal.test": ["10.0.0.5"],
+    "rebind-mix.test": ["93.184.216.36", "127.0.0.1"],   # 공인+내부 섞임 → 차단
+}
+
+
+def _fake_getaddrinfo(host, port, *args, **kwargs):
+    if _re.fullmatch(r"0x[0-9a-fA-F]+|\d+", host or ""):
+        return _REAL_GETADDRINFO(host, port, *args, **kwargs)   # 10진수·16진수 IP 표기는 실제로 풀어 본다
+    if host not in _FAKE_DNS:
+        raise _socket.gaierror("NXDOMAIN")
+    return [(_socket.AF_INET, _socket.SOCK_STREAM, 6, "", (ip, 0)) for ip in _FAKE_DNS[host]]
+
+
+@pytest.fixture
+def fake_dns(monkeypatch):
+    monkeypatch.setattr(uc.socket, "getaddrinfo", _fake_getaddrinfo)
+
+
+def _head_chain(chain):
+    """chain: {요청 URL: (상태코드, Location)} → requests.head 대체 mock (요청된 URL 기록)"""
+    called = []
+
+    def fake_head(url, **kwargs):
+        called.append(url)
+        status, loc = chain.get(url, (200, None))
+        r = mock.Mock()
+        r.status_code = status
+        r.headers = {"Location": loc} if loc else {}
+        return r
+    return fake_head, called
+
+
+BLOCKED_TARGETS = [
+    "http://127.0.0.1/admin",
+    "http://10.1.2.3/",
+    "http://172.16.5.5/",
+    "http://192.168.0.1/router",
+    "http://169.254.169.254/latest/meta-data/",      # 클라우드 메타데이터
+    "http://100.64.1.1/",                              # CGNAT 공유 대역
+    "http://0.0.0.0/",
+    "http://localhost:8080/",
+    "http://api.localhost/",
+    "http://[::1]/",
+    "http://[::ffff:127.0.0.1]/",                      # IPv4 매핑 IPv6
+    "http://[fe80::1]/",
+    "http://2130706433/",                              # 127.0.0.1 의 10진수 표기
+    "http://0x7f000001/",                              # 127.0.0.1 의 16진수 표기
+    "http://user@127.0.0.1/",                          # userinfo 로 위장
+    "http://internal.test/",                           # DNS 가 사설 IP 로 풀리는 도메인
+    "http://rebind-mix.test/",                         # 공인·내부 주소가 섞인 도메인
+    "http://no-such-host.test/",                       # DNS 실패 → 요청하지 않음
+]
+
+
+@pytest.mark.parametrize("target", BLOCKED_TARGETS)
+def test_redirect_to_internal_is_not_requested(fake_dns, target):
+    fake_head, called = _head_chain({"http://me2.do/abc": (302, target)})
+    with mock.patch.object(uc.requests, "head", side_effect=fake_head):
+        final = uc.resolve_redirect("http://me2.do/abc", timeout=2)
+    assert called == ["http://me2.do/abc"], f"내부 주소로 요청이 나감: {called}"
+    assert final == target          # 목적지는 결과에 남겨서 판정에 쓰이게 한다
+
+
+def test_relative_location_to_internal(fake_dns):
+    """Location 이 프로토콜 상대 경로(//127.0.0.1/..)여도 차단"""
+    fake_head, called = _head_chain({"http://me2.do/abc": (302, "//127.0.0.1/x")})
+    with mock.patch.object(uc.requests, "head", side_effect=fake_head):
+        final = uc.resolve_redirect("http://me2.do/abc", timeout=2)
+    assert called == ["http://me2.do/abc"]
+    assert final == "http://127.0.0.1/x"
+
+
+def test_internal_in_middle_of_chain(fake_dns):
+    """공인 → 공인 → 내부 순서면 앞 두 홉만 요청"""
+    fake_head, called = _head_chain({
+        "http://me2.do/abc": (301, "http://bit.ly/x"),
+        "http://bit.ly/x": (302, "http://169.254.169.254/"),
+    })
+    with mock.patch.object(uc.requests, "head", side_effect=fake_head):
+        final = uc.resolve_redirect("http://me2.do/abc", timeout=2)
+    assert called == ["http://me2.do/abc", "http://bit.ly/x"]
+    assert final == "http://169.254.169.254/"
+
+
+def test_public_chain_still_followed(fake_dns):
+    """정상 공인 목적지는 기존처럼 끝까지 따라간다"""
+    fake_head, called = _head_chain({
+        "http://me2.do/abc": (302, "http://evil-public.test/login"),
+        "http://evil-public.test/login": (302, "https://93.184.216.37/final"),
+    })
+    with mock.patch.object(uc.requests, "head", side_effect=fake_head):
+        final = uc.resolve_redirect("http://me2.do/abc", timeout=2)
+    assert called == ["http://me2.do/abc", "http://evil-public.test/login", "https://93.184.216.37/final"]
+    assert final == "https://93.184.216.37/final"
+
+
+def test_start_url_internal_not_requested(fake_dns):
+    with mock.patch.object(uc.requests, "head") as h:
+        assert uc.resolve_redirect("http://127.0.0.1:6379/", timeout=2) == "http://127.0.0.1:6379/"
+    h.assert_not_called()
+
+
+def test_slow_dns_respects_deadline(monkeypatch):
+    def slow_dns(*a, **k):
+        _time.sleep(1.5)
+        return []
+    monkeypatch.setattr(uc.socket, "getaddrinfo", slow_dns)
+    t0 = _time.monotonic()
+    with mock.patch.object(uc.requests, "head") as h:
+        final = uc.resolve_redirect("http://me2.do/abc", timeout=0.3)
+    assert _time.monotonic() - t0 < 1.0, "DNS 가 느려도 시간 상한을 지켜야 한다"
+    assert final == "http://me2.do/abc"
+    h.assert_not_called()
+
+
+def test_analyze_url_with_internal_redirect(fake_dns):
+    """analyze_url 전체 경로: 내부 주소로는 요청하지 않고, 목적지는 IP 규칙으로 판정된다"""
+    fake_head, called = _head_chain({"http://me2.do/abc": (302, "http://169.254.169.254/latest/meta-data/")})
+    with mock.patch.object(uc.requests, "head", side_effect=fake_head), \
+         mock.patch.object(uc.requests, "get") as g:
+        r = uc.analyze_url("http://me2.do/abc", network=True, max_budget_sec=3)
+    assert called == ["http://me2.do/abc"]
+    assert r["final_url"] == "http://169.254.169.254/latest/meta-data/"
+    assert r["is_redirected"] is True
+    assert r["vt_status"] == "skipped_ip"
+    assert any("IP" in f for f in r["risk_factors"])
+    g.assert_not_called()
