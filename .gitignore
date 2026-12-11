@@ -8,3 +8,7 @@ __pycache__/
 
 # 윈도우 폴더 설정 파일
 desktop.ini
+
+robust_detail.csv
+robust_summary.csv
+*.patch
