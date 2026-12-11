@@ -300,8 +300,10 @@ def match_smart_keywords(target_text: str) -> list:
 
 
 def check_virustotal_domain(domain: str, timeout: float = 0.8) -> dict:
+    """반환 dict 의 code 는 analyze_url() 결과의 vt_status 로 그대로 전달된다.
+    checked / not_found / no_key / rate_limited / timeout / error"""
     if not VIRUSTOTAL_API_KEY or "여기에_" in VIRUSTOTAL_API_KEY:
-        return {"success": False, "reason": "API 키 미설정 (자체 4-Layer 엔진 단독 처리)"}
+        return {"success": False, "code": "no_key", "reason": "API 키 미설정 (자체 4-Layer 엔진 단독 처리)"}
 
     vt_url = f"https://www.virustotal.com/api/v3/domains/{domain}"
     headers = {
@@ -315,19 +317,22 @@ def check_virustotal_domain(domain: str, timeout: float = 0.8) -> dict:
             stats = data.get("data", {}).get("attributes", {}).get("last_analysis_stats", {})
             return {
                 "success": True,
+                "code": "checked",
                 "malicious": stats.get("malicious", 0),
                 "suspicious": stats.get("suspicious", 0),
                 "harmless": stats.get("harmless", 0),
                 "undetected": stats.get("undetected", 0)
             }
         elif res.status_code == 404:
-            return {"success": False, "reason": "VirusTotal DB 미등록 도메인"}
+            return {"success": False, "code": "not_found", "reason": "VirusTotal DB 미등록 도메인"}
+        elif res.status_code == 429:
+            return {"success": False, "code": "rate_limited", "reason": "HTTP 429"}
         else:
-            return {"success": False, "reason": f"HTTP {res.status_code}"}
+            return {"success": False, "code": "error", "reason": f"HTTP {res.status_code}"}
     except requests.exceptions.Timeout:
-        return {"success": False, "reason": "API 응답 시간 초과"}
+        return {"success": False, "code": "timeout", "reason": "API 응답 시간 초과"}
     except Exception as e:
-        return {"success": False, "reason": str(e)}
+        return {"success": False, "code": "error", "reason": str(e)}
 
 
 def _query_external_parallel(host: str, max_budget_sec: float = 1.2) -> tuple:
@@ -346,7 +351,7 @@ def _query_external_parallel(host: str, max_budget_sec: float = 1.2) -> tuple:
     vt_res = (
         fut_vt.result()
         if fut_vt.done() and not fut_vt.exception()
-        else {"success": False, "reason": "병렬 조회 시간 상한 초과"}
+        else {"success": False, "code": "timeout", "reason": "병렬 조회 시간 상한 초과"}
     )
     pool.shutdown(wait=False, cancel_futures=True)
 
@@ -383,6 +388,7 @@ def analyze_url(url: str, network: bool = True, max_budget_sec: float = 1.5) -> 
             "virustotal": None,
             "vt_checked": False,
             "vt_info": "공식 화이트리스트 조기 통과로 외부 API 조회 생략",
+            "vt_status": "skipped_whitelist",
             "latency_ms": total_latency,
             "timing_ms": total_latency,
             "external_mode": "network" if network else "offline",
@@ -491,20 +497,29 @@ def analyze_url(url: str, network: bool = True, max_budget_sec: float = 1.5) -> 
     vt_checked = False
     vt_info = ""
     vt_payload = None
+    # vt_status: 'checked' 만 VirusTotal 결과가 근거로 쓰인 상태.
+    #   skipped_* = 의도적 생략(실패 아님) / not_found·no_key·rate_limited·timeout·error = 외부 조회 미확인
+    vt_status = "skipped_budget"
     cache_hit = None            # None: 외부 조회를 하지 않음 / True: 캐시에서 가져옴 / False: 실제로 조회함
     elapsed = time.perf_counter() - analysis_start
     remaining_budget = max(0.0, max_budget_sec - elapsed)
 
     if is_ip_address(host):
+        vt_status = "skipped_ip"
         vt_info = "숫자 IP 주소 감지로 외부 API 조회 생략 (최적화)"
     elif not network:
+        vt_status = "skipped_offline"
         vt_info = "1차 빠른 분석 모드 (외부 조회 생략)"
     elif risk_score >= 50:
+        vt_status = "skipped_high_risk"
         vt_info = "자체 4-Layer 고위험 패턴 감지로 외부 API 조회 생략 (최적화)"
     elif remaining_budget <= 0.1:
+        vt_status = "skipped_budget"
         vt_info = "응답 시간 상한 도달로 외부 조회 생략"
     else:
         age_res, vt_res, cache_hit = _query_external_parallel(host, max_budget_sec=remaining_budget)
+        # 캐시에 code 없이 저장된 옛 값이 있어도 안전하도록 success 로 보정
+        vt_status = vt_res.get("code") or ("checked" if vt_res.get("success") else "error")
 
         if age_res.get("checked") and age_res.get("is_new"):
             risk_factors.append(f"개설된 지 {age_res['age_days']}일 된 신규 등록 도메인 감지 (제로데이 피싱 의심)")
@@ -550,6 +565,7 @@ def analyze_url(url: str, network: bool = True, max_budget_sec: float = 1.5) -> 
         "virustotal": vt_payload,
         "vt_checked": vt_checked,
         "vt_info": vt_info,
+        "vt_status": vt_status,
         "latency_ms": total_latency,
         "timing_ms": total_latency,
         "external_mode": "network" if network else "offline",
