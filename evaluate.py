@@ -39,7 +39,7 @@ URL_FALLBACK = re.compile(r'https?://\S+|www\.\S+|\b[a-z0-9\-]+\.(?:com|net|kr|m
 
 
 def ok(verdict, expected):
-    return {'안전': verdict == '안전', '주의이상': verdict in ('주의', '위험'), '위험': verdict == '위험'}[expected]
+    return {'안전': verdict == '안전', '주의': verdict == '주의', '주의이상': verdict in ('주의', '위험'), '위험': verdict == '위험'}[expected]
 
 
 def main():

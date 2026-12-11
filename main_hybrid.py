@@ -63,50 +63,67 @@ def root():
 def diagnose(req: MessageRequest, fast: bool = False):
     """fast=true 이면 외부 조회(리다이렉트·RDAP·VirusTotal) 없이 내부 판정만 반환(수십 ms).
     프론트에서 fast 로 먼저 1차 결과를 보여주고, 이어서 fast=false 로 최종 결과를 갱신하는 2단계 방식에 쓴다."""
-    t0 = time.perf_counter()
-    msg = req.message.strip()[:MAX_LEN]
-    if not msg:
-        return {"error": "message가 비어 있습니다."}
+    try:
+        t0 = time.perf_counter()
+        raw_msg = req.message if isinstance(req.message, str) else ""
+        msg = raw_msg.strip()[:MAX_LEN]
+        if not msg:
+            return {"error": "message가 비어 있습니다."}
 
-    det_msg = normalize_for_detection(msg)    # 탐지(URL 추출·ML 입력)에만 정규화본을 쓰고, 응답의 message 는 원문 그대로
-    ml_prob = 0.0
-    if ml_available:   # 학습 때와 같은 전처리(URL 제거)
-        ml_prob = round(model.predict_proba(vectorizer.transform([strip_urls_for_ml(det_msg)]))[0][pos_col] * 100, 1)
-    t1 = time.perf_counter()
+        det_msg = normalize_for_detection(msg)    # 탐지(URL 추출·ML 입력)에만 정규화본을 쓰고, 응답의 message 는 원문 그대로
 
-    url_res = check_message_urls(det_msg, network=not fast)
-    url_score, has_url, details = url_res.get("max_risk_score", 0), url_res.get("has_url", False), url_res.get("results", [])
-    t2 = time.perf_counter()
+        ml_prob = 0.0
+        if ml_available:   # 학습 때와 같은 전처리(URL 제거)
+            try:
+                ml_prob = round(model.predict_proba(vectorizer.transform([strip_urls_for_ml(det_msg)]))[0][pos_col] * 100, 1)
+            except Exception as e:
+                print(f"[경고] ML 추론 실패(폴백 적용): {e}")
+                ml_prob = 0.0
+        t1 = time.perf_counter()
 
-    d = decide(ml_prob, has_url, url_score, details, text=msg)
-    t3 = time.perf_counter()
+        try:
+            url_res = check_message_urls(det_msg, network=not fast)
+        except Exception as e:
+            print(f"[경고] URL 검사 예외 발생(폴백 적용): {e}")
+            url_res = {"max_risk_score": 0, "has_url": False, "results": []}
 
-    looked = [x.get("cache_hit") for x in details if x.get("cache_hit") is not None]   # 외부 조회를 시도한 URL 만
-    cache_hit = all(looked) if looked else None
+        url_score = url_res.get("max_risk_score", 0)
+        has_url = url_res.get("has_url", False)
+        details = url_res.get("results", [])
+        t2 = time.perf_counter()
 
-    return {
-        "message": msg,
-        "ml_probability": ml_prob,
-        "url_score": url_score,
-        "has_url": has_url,
-        "url_details": details,                                    # 각 URL의 timing_ms / external_mode 포함
-        "url_verified_safe": d["link_status"] in ("official", "verified"),   # 기존 필드 호환
-        "link_status": d["link_status"],                           # none / dangerous / suspicious / official / verified / unverified
-        "verdict": d["verdict"],                                   # 위험 / 주의 / 안전
-        "verdict_basis": d["verdict_basis"],                       # URL / 문구 / URL+문구
-        "verdict_detail": d["verdict_detail"],
-        "signals": d.get("signals", []),                           # 탐지된 사칭·스팸 조합 신호
-        "no_link_notice": not has_url,                             # 프론트에서 '링크 없음 — 문구 기준 참고용' 배지 표시용
-        "provisional": bool(fast and has_url),                     # 1차(내부) 판정 — 외부 검증 전
-        "cache_hit": cache_hit,                                    # None: 외부 조회 없음 / True: 모두 캐시 / False: 하나라도 실제 조회 (url_details 에 URL별 값)
-        "stage_ms": {                                              # 단계별 서버 처리 시간
-            "ml": round((t1 - t0) * 1000, 1),
-            "url": round((t2 - t1) * 1000, 1),
-            "decide": round((t3 - t2) * 1000, 2),
-            "total": round((t3 - t0) * 1000, 1),
-        },
-        "response_time_ms": round((t3 - t0) * 1000, 2),            # 기존 필드 호환
-    }
+        d = decide(ml_prob, has_url, url_score, details, text=det_msg)
+        t3 = time.perf_counter()
+
+        looked = [x.get("cache_hit") for x in details if x.get("cache_hit") is not None]   # 외부 조회를 시도한 URL 만
+        cache_hit = all(looked) if looked else None
+
+        return {
+            "message": msg,
+            "ml_probability": ml_prob,
+            "url_score": url_score,
+            "has_url": has_url,
+            "url_details": details,                                    # 각 URL의 timing_ms / external_mode 포함
+            "url_verified_safe": d["link_status"] in ("official", "verified"),   # 기존 필드 호환
+            "link_status": d["link_status"],                           # none / dangerous / suspicious / official / verified / unverified
+            "verdict": d["verdict"],                                   # 위험 / 주의 / 안전
+            "verdict_basis": d["verdict_basis"],                       # URL / 문구 / URL+문구
+            "verdict_detail": d["verdict_detail"],
+            "signals": d.get("signals", []),                           # 탐지된 사칭·스팸 조합 신호
+            "no_link_notice": not has_url,                             # 프론트에서 '링크 없음 — 문구 기준 참고용' 배지 표시용
+            "provisional": bool(fast and has_url),                     # 1차(내부) 판정 — 외부 검증 전
+            "cache_hit": cache_hit,                                    # None: 외부 조회 없음 / True: 모두 캐시 / False: 하나라도 실제 조회 (url_details 에 URL별 값)
+            "stage_ms": {                                              # 단계별 서버 처리 시간
+                "ml": round((t1 - t0) * 1000, 1),
+                "url": round((t2 - t1) * 1000, 1),
+                "decide": round((t3 - t2) * 1000, 2),
+                "total": round((t3 - t0) * 1000, 1),
+            },
+            "response_time_ms": round((t3 - t0) * 1000, 2),            # 기존 필드 호환
+        }
+    except Exception as e:
+        print(f"[오류] /diagnose 처리 중 예외 발생: {e}")
+        return {"error": "일시적 오류", "detail": str(e)}
 
 
 if __name__ == "__main__":
