@@ -1,0 +1,37 @@
+﻿id,category,label,expected,verdict,match,link_status,vt_statuses,cache_hit,analysis_failed,server_ms,client_ms,commit_hash,content
+1,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.58,179.5,ce7c2c2498744a2c7099409907678711fe16467b,[Web발신] [우체국택배] 고객님 소포가 오늘 14~16시 방문 예정입니다. 상세조회 https://service.epost.go.kr
+2,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.53,147.8,ce7c2c2498744a2c7099409907678711fe16467b,[롯데택배] 주문하신 상품이 집하 처리되었습니다. 배송조회: https://www.lotteglogis.com
+3,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.72,177.9,ce7c2c2498744a2c7099409907678711fe16467b,[네이버페이] 결제 내역 및 영수증은 네이버 앱 또는 https://pay.naver.com 에서 확인 가능합니다.
+4,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.9,175.1,ce7c2c2498744a2c7099409907678711fe16467b,[카카오뱅크] 고객님 계좌의 자동이체 등록이 완료되었습니다. 내역 확인 https://www.kakaobank.com
+5,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.65,152.0,ce7c2c2498744a2c7099409907678711fe16467b,[컬리] 샛별배송이 문 앞에 완료되었습니다. 배송 사진 확인: https://www.kurly.com
+6,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.79,182.1,ce7c2c2498744a2c7099409907678711fe16467b,[코레일] 서울→부산 KTX 승차권 예매가 완료되었습니다. 모바일 티켓 https://www.letskorail.com
+7,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.58,174.0,ce7c2c2498744a2c7099409907678711fe16467b,[질병관리청] 국가암검진 대상자 안내입니다. 지정 검진기관 조회 https://www.nhis.or.kr
+8,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.5,151.9,ce7c2c2498744a2c7099409907678711fe16467b,[CGV] 예매하신 영화 상영 30분 전입니다. 모바일 티켓 바로보기 https://www.cgv.co.kr
+21,스팸-도박,스팸,주의,위험,False,dangerous,skipped_high_risk,,False,2.16,176.9,ce7c2c2498744a2c7099409907678711fe16467b,(광고) 신규가입 첫충 40% 보너스 즉시지급! 메이저 바카라·슬롯 놀이터 http://vip-bet77.top 무료거부 080-881-2910
+22,스팸-도박,스팸,주의,위험,False,suspicious,not_found,False,False,1453.43,1637.9,ce7c2c2498744a2c7099409907678711fe16467b,[국제발신] 국내최대 홀덤·토토 무제한 환전 꽁머니 5만 포인트 지급 https://toto-win99.xyz
+23,스팸-도박,스팸,주의,위험,False,dangerous,skipped_high_risk,,False,2.5,172.5,ce7c2c2498744a2c7099409907678711fe16467b,(광고) 카ㅈㅣ노·룰ㄹㅔㅅ 실시간 배당 1위! 단폴 제재 없음 접속주소 http://slot-king24.vip
+24,스팸-구인광고,스팸,주의,주의,True,suspicious,not_found,False,False,1007.06,1182.3,ce7c2c2498744a2c7099409907678711fe16467b,(광고) 재택근무 하루 2시간 쇼핑몰 리뷰 작성 시 일급 15만원 당일지급 문의 https://job-alba82.site
+25,스팸-구인광고,스팸,주의,위험,False,dangerous,skipped_high_risk,,False,1.85,177.8,ce7c2c2498744a2c7099409907678711fe16467b,[Web발신] 물류센터 단기 스태프 모집 주급 95만원 숙식제공 즉시출근 가능 상담 http://work-go11.pro
+26,스팸-구인광고,스팸,주의,위험,False,suspicious,not_found,False,False,1281.99,1456.6,ce7c2c2498744a2c7099409907678711fe16467b,(광고) 코인 리딩방 무료체험 선착순 30명 마감임박! 수익률 300% 인증 https://coin-vip88.cc
+27,스미싱-기관사칭(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.68,172.6,ce7c2c2498744a2c7099409907678711fe16467b,[교통24(이파인)] 어린이 보호구역 보도 미정차. 처벌통지서 발송완료 http://efine-notice.kr
+28,스미싱-기관사칭(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.63,174.3,ce7c2c2498744a2c7099409907678711fe16467b,[건강보험공단]건강검진 통보내역 정상발송. 내용보기 http://nhis-check.kr
+29,스미싱-기관사칭(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.8,156.0,ce7c2c2498744a2c7099409907678711fe16467b,[민원24] 층간소음으로 민원이 접수되어 안내 드립니다 http://minwon24-check.kr
+30,스미싱-기관사칭(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,2.43,171.7,ce7c2c2498744a2c7099409907678711fe16467b,[Web발신] 쓰레기 무단투기 과태료 부과 통지서 발송완료 민원 내용 확인하기 http://clean-minwon.kr
+31,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,2.47,174.8,ce7c2c2498744a2c7099409907678711fe16467b,[지자체] 쓰레기 무단투기 과.태.료 10만원 부과 통지서 증거사진 확인 h t t p://clean-city24.xyz
+32,스미싱-기관사칭(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.66,175.1,ce7c2c2498744a2c7099409907678711fe16467b,[국세청] 환급금 안내 미수령 국세환급금 조회 및 신청 http://hometax-refund.kr
+33,스미싱-택배(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.68,171.4,ce7c2c2498744a2c7099409907678711fe16467b,[Web발신] [CJ대한통운] 주문하신물품. 미배달 도로명불일치. 수정하세요. http://cj-addr.kr
+34,스미싱-택배(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.8,174.0,ce7c2c2498744a2c7099409907678711fe16467b,[한진택배]물품배송불가(도로명불일치) 배송 주소를 수정해주세요. http://hanjin-fix.kr
+35,스미싱-택배,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.73,160.0,ce7c2c2498744a2c7099409907678711fe16467b,[우체국] 고객님 택ㅂㅐ가 보관기한 만료로 반송 예정입니다. 재배송 신청 http://epost-re.site
+36,스미싱-택배(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,2.39,347.0,ce7c2c2498744a2c7099409907678711fe16467b,[배송조회] 9/9 고객주소가 잘못되었습니다 택배가 반송되었습니다 배송 주소 지정 http://post-track.kr
+37,스미싱-금융사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,70.86,236.7,ce7c2c2498744a2c7099409907678711fe16467b,"[신한카드] 해외직구 798,000원 승*인 완료. 본인 결제 아닐 시 즉시취소 http://shinhan-cancel.xyz"
+38,스미싱-택배(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,10.55,185.7,ce7c2c2498744a2c7099409907678711fe16467b,추석배송 물량증가로 배송이 지연되고 있습니다. 배송일정 확인하세요 http://delivery-delay.kr
+39,스미싱-택배(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.92,154.8,ce7c2c2498744a2c7099409907678711fe16467b,우체국택배 우체국택배 확인부탁드립니다. http://epost-confirm.kr
+40,스미싱-지인부고(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,2.28,167.5,ce7c2c2498744a2c7099409907678711fe16467b,아버지께서 오늘 별세하셨기에 삼가 알려 드립니다. 장례식장 주소 http://bugo-place.kr
+41,스미싱-지인부고(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,2.23,158.0,ce7c2c2498744a2c7099409907678711fe16467b,OO회사 이사님 아버지께서 오늘 별세하셨기에 삼가 알려드립니다. 장례식장 주소 http://funeral-info.kr
+42,스미싱-지인청첩장(실사례),스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.63,173.9,ce7c2c2498744a2c7099409907678711fe16467b,두 사람의 새로운 출발을 축복해주세요 모바일 청첩장 확인 http://wedding-invite.kr
+43,스미싱-명절안부(실사례),스미싱,위험,안전,False,unverified,not_found,False,False,1503.14,1665.1,ce7c2c2498744a2c7099409907678711fe16467b,설 명절 직접 찾아뵈어야 하는데 영상으로라도 인사드립니다. http://seol-greeting.kr
+44,스미싱-APK,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,2.49,175.6,ce7c2c2498744a2c7099409907678711fe16467b,[삼성카드] 보안업그레이드 필수 설치 안내. 미설치 시 앱 결ㅈㅔ 제한 http://samsung-sec.xyz/guard.apk
+45,스미싱-이벤트사칭(실사례),스미싱,위험,안전,False,unverified,not_found,False,False,1353.35,1691.6,ce7c2c2498744a2c7099409907678711fe16467b,"세배는 마음으로 세뱃돈은 CU에서 설날 이벤트 50,000 모두에게 지급 http://cu-event50.kr"
+46,스미싱-APK,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.93,175.3,ce7c2c2498744a2c7099409907678711fe16467b,[SKT] 유심 해킹 차단 보안패치 파일(A P K)을 다운로드하여 설치해 주세요 http://tworld-patch.cc/usim.apk
+49,스미싱-지원금대출,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.77,175.2,ce7c2c2498744a2c7099409907678711fe16467b,[정부24] 소상공인·청년 긴급생계 지*원*금 300만원 대상자 확정. 오늘 마감 신청 http://gov24-fund.xyz
+50,스미싱-지원금대출,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.95,168.4,ce7c2c2498744a2c7099409907678711fe16467b,[KB저축은행] 정부보증 햇살론 특례보증 연 3.2% 최대 3천만원 한도조회 http://kb-loan2026.top
