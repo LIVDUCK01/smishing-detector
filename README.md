@@ -30,7 +30,7 @@ uvicorn main_hybrid:app --host 0.0.0.0 --port 8001
 
 ### Render 배포 환경변수
 - `RENDER_GIT_COMMIT` : Render 배포 시 자동 주입되는 커밋 해시 (미설정 시 `"unknown"` 반환)
-- `VT_API_KEY` : VirusTotal 외부 조회용 API 키 (선택)
+- `VIRUSTOTAL_API_KEY` : VirusTotal 외부 조회용 API 키 (선택)
 
 ### 예외·오류 방어 테스트 실행
 ```bash
