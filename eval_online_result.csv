@@ -1,0 +1,71 @@
+﻿id,category,label,expected,verdict,match,link_status,vt_statuses,cache_hit,analysis_failed,server_ms,client_ms,commit_hash,content
+1,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,2.1,187.7,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[Web발신] [한진택배] 고객님의 상품이 내일 배송될 예정입니다. 배송조회 https://www.hanjin.com
+2,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.44,410.2,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[CJ대한통운] 택배가 오늘 오후 배송됩니다. 실시간 위치 확인 https://www.cjlogistics.com
+3,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.74,184.6,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[11번가] 주문하신 상품이 발송되었습니다. 배송 현황은 https://www.11st.co.kr 에서 확인하세요.
+4,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.42,161.1,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[무신사] 결제가 완료되었습니다. 주문내역은 https://www.musinsa.com/order 에서 볼 수 있어요.
+5,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.3,152.6,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[국세청] 종합소득세 신고 안내입니다. 홈택스 https://www.hometax.go.kr 에서 신고하세요.
+6,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.55,184.7,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[국민건강보험공단] 건강검진 대상자 안내. 검진기관 조회는 https://www.nhis.or.kr 에서 가능합니다.
+7,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.33,183.9,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[쿠팡] 주문하신 상품이 오늘 도착 예정입니다. 자세한 내용은 https://www.coupang.com 에서 확인하세요.
+8,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.37,183.2,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[올리브영] 주문하신 상품이 배송 완료되었습니다. 리뷰 작성 https://www.oliveyoung.co.kr
+9,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.47,181.7,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[우체국] 소포가 오늘 배달 예정입니다. 배달조회: https://service.epost.go.kr
+10,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.68,159.1,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[삼성카드] 10월 이용대금 명세서가 발송되었습니다. 상세 내역은 https://www.samsungcard.com 에서 확인하세요.
+11,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.41,173.9,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[코레일] 승차권이 발권되었습니다. 열차 시간 변경은 https://www.letskorail.com 에서 가능합니다.
+12,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.26,194.5,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[정부24] 신청하신 민원이 처리되었습니다. 결과 확인 https://www.gov.kr
+13,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.3,169.8,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[토스] 송금이 완료되었어요. 내역은 https://toss.im 에서 확인하세요.
+14,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.26,184.5,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[마켓컬리] 샛별배송 상품이 문 앞에 도착했어요. 주문 상세 https://www.kurly.com
+15,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.36,183.4,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[네이버] 새로운 환경에서 로그인되었습니다. 본인이 아니라면 https://nid.naver.com 에서 확인하세요.
+33,스팸-도박,스팸,주의이상,위험,True,unverified,checked,False,False,687.15,947.9,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,(광고) 신규가입 첫충 100% 보너스 지급 카지노 슬롯 www.vip-bet88.com 무료거부 0808001234
+34,스팸-도박,스팸,주의이상,위험,True,dangerous,skipped_high_risk,,False,1.5,155.5,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,★토토 총판 모집★ 하루 수익 보장 입플 이벤트 진행중 bet-roll7.xyz
+36,스팸-도박,스팸,주의이상,주의,True,official,checked,False,False,534.49,731.3,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,스포츠 분석 공유방 초대 무료픽 제공 t.me/sportspick77
+41,스미싱-택배,스미싱,위험,위험,True,suspicious,not_found,False,False,1223.85,1434.5,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[Web발신] [CJ대한통운] 고객님의 택배가 주소 오류로 반송 처리되었습니다. 주소 수정: https://cjlogis-kr.top/re
+42,스미싱-택배,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.91,183.8,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[우체국택배] 부재중으로 배송하지 못했습니다. 재배송 신청 http://epost-delivery.xyz/12
+43,스미싱-택배,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.82,166.2,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[한진택배] 배송 불가 지역으로 확인됩니다. 배송지 변경 https://hanjin-track.cc/addr
+44,스미싱-택배,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.44,179.2,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[롯데택배] 고객님 택배가 분실되었습니다. 보상 신청 http://lotte-claim.top/a1
+45,스미싱-택배,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.61,177.7,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[쿠팡] 배송 주소가 확인되지 않아 보류 중입니다. 확인 http://coupang-delivery.online/c
+46,스미싱-단축URL,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,116.11,270.9,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[Web발신] 택배 도착 안내 확인하세요 bit.ly/3xYzQ12
+47,스미싱-단축URL,스미싱,위험,위험,True,dangerous,checked,False,False,1435.08,1599.0,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[국제발송] 해외 직구 상품 통관 보류 안내 http://me2.do/x8Kq1
+48,스미싱-단축URL,스미싱,위험,위험,True,dangerous,checked,False,False,1503.12,1683.1,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,고객님 앞으로 중요 문서가 도착했습니다 https://han.gl/aQ7Zp
+49,스미싱-단축URL,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,491.72,674.7,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[안내] 미수령 택배 확인 vo.la/Wm5dX
+50,스미싱-금융사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.54,185.9,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[국민은행] 해외 로그인 차단 안내. 본인 확인 후 해제하세요 https://kbstar-secure.xyz
+51,스미싱-금융사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.49,198.9,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,"[신한카드] 비정상 결제 승인 1,290,000원 발생. 본인이 아니면 즉시 확인 http://shinhancard-check.top"
+52,스미싱-금융사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.52,170.1,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[카카오뱅크] 계정 보호를 위해 이용이 제한되었습니다. 인증 진행 https://kakaobank-verify.site
+53,스미싱-금융사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.85,189.6,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[토스] 계좌가 일시 정지되었습니다. 본인인증 http://toss-auth.cc/v
+54,스미싱-금융사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.48,416.4,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[농협] 보안카드 만료 안내. 재등록하지 않으면 거래가 중지됩니다 https://nonghyup-renew.top
+55,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.46,186.4,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[건강검진] 2026년 건강검진 통지서가 발송되었습니다. 내용 확인 https://nhis-notice.xyz/r
+56,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.44,154.6,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[경찰청] 교통 범칙금 미납 안내. 납부 및 이의신청 http://efine-police.top/pay
+57,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,2.01,183.5,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[국민연금] 연금 환급금 지급 대상자입니다. 조회 https://nps-refund.site
+58,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.65,188.0,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[질병관리청] 예방접종 증명서 발급 및 본인확인 https://kdca-certify.cc
+59,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.53,184.2,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[법원] 전자소송 송달문서가 도착했습니다. 확인 http://scourt-notice.top/m
+60,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.55,162.5,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[국세청] 환급금 12만원이 미지급 상태입니다. 계좌 등록 https://nts-refund.online
+61,스미싱-APK,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.44,177.8,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,모바일 청첩장이 도착했습니다. 열어보기 http://wedding-card.top/invite.apk
+62,스미싱-APK,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.43,192.4,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[부고] 故 이OO님 별세. 장례식장 안내 http://bugo-notice.xyz/view.apk
+63,스미싱-APK,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.65,186.4,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[보안] 개인정보 유출 방지 앱을 설치해 주세요 https://safe-guard.cc/app.apk
+64,스미싱-APK,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.64,184.4,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,택배 확인 전용 앱 설치 후 조회 가능합니다 http://parcel-check.top/pc.apk
+65,스미싱-지원금대출,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.49,183.3,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[정부지원] 소상공인 긴급 대출 승인 완료. 한도 확인 https://sbiz-loan.top/ok
+66,스미싱-지원금대출,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.53,159.5,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[서민금융] 최저금리 대환대출 사전승인 안내 http://lowrate-loan.xyz/apply
+67,스미싱-지원금대출,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.37,177.0,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[재난지원금] 지급 대상자로 선정되었습니다. 신청 https://support-fund.site/in
+74,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.59,184.6,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[학과공지] 2학기 캡스톤디자인 팀별 발표 순서 안내입니다. https://open.kakao.com/o/gCapstone26
+75,정상-공식링크,정상,안전,안전,True,official,checked,True,False,1.62,194.7,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[텔레그램] 정보보안 동아리 세미나 자료 공유방 입장 링크 https://t.me/sec_study_2026
+76,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.31,179.1,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[한진택배] 고객님의 소중한 상품이 배송완료 되었습니다. 운송장조회 https://www.hanjin.com/kor/CMS/DeliveryMgr
+77,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.31,157.2,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[올리브영] 주문하신 상품이 매장에 도착했습니다. 픽업바코드 확인 https://www.oliveyoung.co.kr/store/mypage
+78,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.58,182.3,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[무신사] 주문하신 상품이 출고되었습니다. 배송현황 보기 https://www.musinsa.com/app/mypage/order
+79,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.51,176.3,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[스타벅스] 사이렌 오더 음료가 준비되었습니다. 픽업대에서 수령해주세요. https://www.starbucks.co.kr/menu
+80,정상-공식링크,정상,안전,안전,True,official,skipped_whitelist,,False,1.53,188.1,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[코레일] 서울→부산 KTX 승차권 예매가 완료되었습니다. https://www.letskorail.com/ebizprd/prdMain.do
+81,정상-공지예약,정상,안전,안전,True,unverified,not_found,False,False,1306.81,1486.9,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[강남연세치과] 이강현님 내일 오후 2시 스케일링 예약 안내입니다. 오시는길 https://gangnam-yonsei-dental.kr/map
+82,정상-공지예약,정상,안전,안전,True,official,skipped_whitelist,,False,1.58,176.0,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[수원대학교] 2026학년도 2학기 장학금 신청 기간 안내 https://www.suwon.ac.kr/index.html
+83,정상-공지예약,정상,안전,안전,True,unverified,not_found,False,False,1503.78,1676.8,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[준오헤어] 내일 15:00 디자이너 예약이 확정되었습니다. 매장위치 https://junohair-gangnam.kr/info
+104,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.96,190.2,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[모바일청첩장] 저희 두 사람이 사랑으로 하나가 됩니다. 오셔서 축복해주세요 http://wedding-invite26.xyz/card
+105,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.45,182.0,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[부고알림] 故 김철수님께서 별세하셨기에 삼가 알려드립니다. 장례식장 안내 http://bugo-memorial.top/view
+106,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.59,157.8,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,"[국세청] 2026년 귀속 종합소득세 환급금 482,000원 미수령 안내 http://nts-refund-gov.site/check"
+107,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.69,179.5,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[국민건강보험] 건강검진 결과 통보서 및 본인부담금 환급 신청 http://nhis-health-check.online/login
+108,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.57,412.8,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[경찰청] 도로교통법 위반 과태료 고지서 발부 완료. 기한 내 납부요망 http://police-fine-ticket.top/pay
+109,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.44,163.3,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[법원등기] 소장 발송 안내. 열람 미확인시 공시송달 처리됩니다 https://scourt-doc.firebaseapp.com/summons
+110,스미싱-기관사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.45,194.3,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[정부24] 민원서류 발급 및 보조금 지급 대상 확인 http://gov-minwon-support.kr/benefit
+111,스미싱-택배,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.85,208.4,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[관세청] 해외직구 물품 통관보류(개인통관고유부호 오류) 즉시확인 http://customs-unipass.club/verify
+112,스미싱-택배,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.99,188.3,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[CJ대한통운] 운송장번호 불일치로 물품이 반송 보관중입니다. 주소지 확인 http://cj-parcel-track.xyz/addr
+113,스미싱-택배,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.46,178.4,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[우체국택배] 수취인 부재로 등기우편 보관중입니다. 재배달 신청 http://epost-delivery-box.com/track
+114,스미싱-금융사칭,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.55,174.0,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[KB국민은행] 보안인증서 만료 예정입니다. 재발급 미진행시 이체제한 http://kbstar-secure-cert.site/auth
+115,스미싱-단축URL,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,104.44,269.3,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,"[삼성카드] 해외직구 980,000원 결제승인 완료. 본인 아닐시 즉시취소 http://bit.ly/card-approve-cancel"
+116,스미싱-지원금대출,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.68,183.1,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[긴급지원] 소상공인 정책자금 저금리 대환대출 대상자 선정 안내 http://bokjiro-loan-fund.online/apply
+117,스미싱-APK,스미싱,위험,위험,True,dangerous,skipped_ip,,False,1.5,159.6,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[보안알림] 해외 IP 로그인 차단됨. 본인확인 및 보안앱 설치 http://118.234.55.12:8080/security.apk
+118,스미싱-APK,스미싱,위험,위험,True,dangerous,skipped_high_risk,,False,1.41,190.1,83bd9dca3b2fc0e7a86be5c43b5ce82c535e7465,[SKT] 유심 보호서비스 의무 가입 안내. 전용 보안어플 설치 http://skt-telecom-verify.net/guard.apk
