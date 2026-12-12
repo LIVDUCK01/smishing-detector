@@ -1,4 +1,4 @@
-const API_BASE = "http://127.0.0.1:8001";
+const API_BASE = "[http://127.0.0.1:8001](http://127.0.0.1:8001)";
 
 const form = document.getElementById("scanForm");
 const input = document.getElementById("msgInput");
@@ -24,7 +24,22 @@ const VERDICT_LEVEL = {
   "위험": "danger",
   "주의": "warn",
   "안전": "safe",
+  "분석 실패": "danger",
 };
+
+async function requestDiagnose(message, fast) {
+  const res = await fetch(`${API_BASE}/diagnose?fast=${fast}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`서버 응답 오류 (${res.status})`);
+  }
+
+  return await res.json();
+}
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -35,28 +50,29 @@ form.addEventListener("submit", async (e) => {
   setLoading(true);
   hideError();
 
+  const clientStart = performance.now();
+
   try {
-    const res = await fetch(`${API_BASE}/diagnose`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message }),
-    });
+    const fastData = await requestDiagnose(message, true);
+    const firstElapsedMs = Math.round(performance.now() - clientStart);
 
-    if (!res.ok) {
-      throw new Error(`서버 응답 오류 (${res.status})`);
+    if (fastData.analysis_failed || fastData.verdict === "분석 실패") {
+      renderResult(fastData, { firstMs: firstElapsedMs, finalMs: firstElapsedMs });
+      return;
     }
 
-    const data = await res.json();
-
-    if (data.error) {
-      throw new Error(data.error);
+    if (fastData.has_url) {
+      renderResult(fastData, { firstMs: firstElapsedMs, finalMs: null });
+      const finalData = await requestDiagnose(message, false);
+      const finalElapsedMs = Math.round(performance.now() - clientStart);
+      renderResult(finalData, { firstMs: firstElapsedMs, finalMs: finalElapsedMs });
+    } else {
+      renderResult(fastData, { firstMs: firstElapsedMs, finalMs: firstElapsedMs });
     }
-
-    renderResult(data);
   } catch (err) {
     showError(
       err.message.includes("Failed to fetch")
-        ? "서버에 연결할 수 없습니다. main.py(uvicorn)가 실행 중인지 확인하세요."
+        ? "서버에 연결할 수 없습니다. main_hybrid.py(uvicorn)가 실행 중인지 확인하세요."
         : err.message
     );
   } finally {
@@ -64,32 +80,32 @@ form.addEventListener("submit", async (e) => {
   }
 });
 
-function renderResult(data) {
+function renderResult(data, timingInfo) {
   resultSection.classList.remove("result--hidden");
 
+  const isFailed = data.analysis_failed || data.verdict === "분석 실패";
   const level = VERDICT_LEVEL[data.verdict] || "warn";
   verdictBox.dataset.level = level;
-  verdictLabel.textContent = `${data.verdict} 판정`;
-  verdictDetail.textContent = data.verdict_detail;
+  verdictLabel.textContent = isFailed ? "분석 실패" : `${data.verdict} 판정`;
+  verdictDetail.textContent = data.verdict_detail || data.error || "";
 
-  // 탐지 근거(signals): 서버가 준 문자열 목록. 없거나 비어 있으면 영역 자체를 숨긴다.
   signalList.innerHTML = "";
   const signals = Array.isArray(data.signals) ? data.signals : [];
   signals.forEach((s) => {
     const li = document.createElement("li");
-    li.textContent = s;                       // textContent 로만 넣어 문자열 안의 HTML 은 실행되지 않음
+    li.textContent = s;
     signalList.appendChild(li);
   });
   signalBox.classList.toggle("signals--hidden", signals.length === 0);
 
-  mlScoreEl.textContent = `${data.ml_probability}%`;
-  mlMeterEl.style.width = `${Math.min(data.ml_probability, 100)}%`;
+  mlScoreEl.textContent = isFailed ? "-" : `${data.ml_probability}%`;
+  mlMeterEl.style.width = isFailed ? "0%" : `${Math.min(data.ml_probability, 100)}%`;
 
-  urlScoreEl.textContent = `${data.url_score}점`;
-  urlMeterEl.style.width = `${Math.min(data.url_score, 100)}%`;
+  urlScoreEl.textContent = isFailed ? "-" : `${data.url_score}점`;
+  urlMeterEl.style.width = isFailed ? "0%" : `${Math.min(data.url_score, 100)}%`;
 
   urlListEl.innerHTML = "";
-  if (data.has_url && data.url_details.length) {
+  if (data.has_url && Array.isArray(data.url_details) && data.url_details.length) {
     data.url_details.forEach((item) => {
       const div = document.createElement("div");
       div.className = "urlItem";
@@ -116,7 +132,16 @@ function renderResult(data) {
     });
   }
 
-  timingEl.textContent = `처리 시간 ${data.response_time_ms}ms`;
+  if (timingInfo) {
+    const firstText = `1차 결과 ${timingInfo.firstMs}ms`;
+    const finalText = timingInfo.finalMs !== null
+      ? `최종 결과 ${timingInfo.finalMs}ms`
+      : "외부 검증 중...";
+    const serverText = data.response_time_ms !== undefined ? ` (서버 ${data.response_time_ms}ms)` : "";
+    timingEl.textContent = `${firstText} · ${finalText}${serverText}`;
+  } else {
+    timingEl.textContent = `처리 시간 ${data.response_time_ms}ms`;
+  }
 }
 
 function setLoading(isLoading) {

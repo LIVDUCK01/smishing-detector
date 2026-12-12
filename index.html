@@ -10,7 +10,7 @@
 
   <header class="topbar">
     <div class="topbar__mark">SMS<span>GUARD</span></div>
-    <p class="topbar__desc">택배·청첩장을 사칭한 스미싱 문자를 붙여넣으면 위험도를 분석합니다</p>
+    <p class="topbar__desc">택배·청첩장을 사칭한 스미싱 문자를 붙여넣으면 위험도를 분석합니다.</p>
   </header>
 
   <main class="panel">
@@ -20,7 +20,7 @@
         id="msgInput"
         class="scanForm__input"
         rows="4"
-        placeholder="예) [국제발신] 해외직구 결제 승인 완료. 본인 아닐 시 확인 요망: http://..."
+        placeholder="예: [국제발신] 해외직구 결제 승인 완료. 본인 아닐 시 확인 요망: http://..."
         required
       ></textarea>
       <button type="submit" class="scanForm__submit" id="submitBtn">검사하기</button>
@@ -41,12 +41,12 @@
       <div class="scores">
         <div class="scoreCard">
           <div class="scoreCard__title">AI 텍스트 분석</div>
-          <div class="scoreCard__value" id="mlScore">–</div>
+          <div class="scoreCard__value" id="mlScore">-</div>
           <div class="meter"><div class="meter__fill" id="mlMeter"></div></div>
         </div>
         <div class="scoreCard">
           <div class="scoreCard__title">URL 위험도</div>
-          <div class="scoreCard__value" id="urlScore">–</div>
+          <div class="scoreCard__value" id="urlScore">-</div>
           <div class="meter"><div class="meter__fill" id="urlMeter"></div></div>
         </div>
       </div>
@@ -60,7 +60,7 @@
   </main>
 
   <footer class="foot">
-    <p>백엔드: <code>main.py</code> (FastAPI, <code>POST /diagnose</code>) · 로컬에서 <code>uvicorn main:app --reload</code> 실행 필요</p>
+    <p>백엔드: <code>main_hybrid.py</code> (FastAPI, <code>POST /diagnose</code>) · 로컬에서 <code>uvicorn main_hybrid:app --port 8001</code> 실행 필요</p>
   </footer>
 
   <script src="script.js"></script>
