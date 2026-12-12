@@ -67,5 +67,20 @@ python robust_eval.py --eval data_prep/eval_blind.csv
 
 # URL 난독화 정규화(normalize_detect.py) 적용 후 측정
 python robust_eval.py --eval data_prep/eval_blind.csv --normalize
+
+
+## 6. 웹 서비스 배포 및 프론트엔드
+
+### 배포된 웹 서비스
+- **서비스명:** Smishing Guard
+- **접속 URL:** https://smishing-detect-2026.web.app/
+- **배포 플랫폼:** Firebase Hosting
+- **지원 환경:** PC 및 모바일 웹 브라우저
+
+### 프론트엔드 소스코드
+- **GitHub 저장소:** https://github.com/KyungHo0607/CapstoneDesign2_VibeCoding_2026_Front
+- **사용 기술:** HTML, CSS, JavaScript
+- **배포 파일 위치:** `public/` (프론트엔드 저장소 기준)
+- **Firebase 배포 설정:** `firebase.json` (프론트엔드 저장소 기준)
 ```
 실행하면 `robust_summary.csv`, `robust_detail.csv`가 생성됩니다. 이 파일들은 실행 결과이므로 레포에 올리지 않습니다.
