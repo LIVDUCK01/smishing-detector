@@ -34,7 +34,7 @@ uvicorn main_hybrid:app --host 0.0.0.0 --port 8001
 
 ### 예외·오류 방어 테스트 실행
 ```bash
-python -m unittest discover -s tests
+python -m pytest tests -q
 ```
 
 ## 3. 오프라인 정량 평가 (`evaluate.py`)
