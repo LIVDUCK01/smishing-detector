@@ -69,3 +69,7 @@ python robust_eval.py --eval data_prep/eval_blind.csv
 python robust_eval.py --eval data_prep/eval_blind.csv --normalize
 ```
 실행하면 `robust_summary.csv`, `robust_detail.csv`가 생성됩니다. 이 파일들은 실행 결과이므로 레포에 올리지 않습니다.
+
+## 배포 및 프론트엔드 소스
+- **Firebase 웹 UI 배포 URL**: https://smishing-detect-2026.web.app/
+- **프론트엔드 소스 저장소**: https://github.com/KyungHo0607/CapstoneDesign2_VibeCoding_2026_Front
